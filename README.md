@@ -6,7 +6,12 @@ The web app the church uses for member 201 files:
 - **201 app**: a staff login for member records, disciplinary notes (Admin only), 201 PDF export, backups, and the activity log
 - **Greetings**: birthday and wedding anniversary messages, emailed daily, with a **Send to group chat** button for Messenger
 
-It runs on **Google Apps Script**. All member data is kept in the **Church 201 Records** Google Sheet and the **Church 201 Files** folder in Google Drive, **never in this repository**.
+## Links
+
+- **Staff 201 app:** <https://ghregistration.marksph.art>
+- **Membership form (share with members):** <https://ghregistration.marksph.art/form>
+
+The pages are hosted on GitHub Pages at the church's own address. The data and server code run on **Google Apps Script**. All member data is kept in the **Church 201 Records** Google Sheet and the **Church 201 Files** folder in Google Drive, **never in this repository**.
 
 ## What's in here
 
@@ -17,16 +22,26 @@ It runs on **Google Apps Script**. All member data is kept in the **Church 201 R
 | `src/Form.html` | The public membership form |
 | `src/appsscript.json` | Apps Script settings (Manila time zone, web app access) |
 | `.github/workflows/deploy.yml` | Sends `src/` to Apps Script whenever it changes on `main` |
+| `.github/workflows/site.yml` | Builds the website from `src/` and publishes it to ghregistration.marksph.art |
+| `site/config.json` | The Apps Script web app address the website talks to, and the domain |
+| `site/api.js` | Connects the website pages to Apps Script |
+| `tools/build_site.py` | Turns `src/App.html` and `src/Form.html` into the website pages |
 | `docs/SETUP_GUIDE.md` | The full guide for setting up from scratch |
 
 ## How GitHub and the Google Sheet connect
 
 ```
-edit code on GitHub ──► GitHub Action ──► Apps Script (attached to the Sheet) ──► live web app
-                         (clasp push + deploy)                                   same links as before
+                    ┌─► deploy.yml ─► Apps Script (attached to the Sheet) = the data and server
+edit src/ on GitHub ┤                         ▲
+                    └─► site.yml ───► ghregistration.marksph.art = the pages people see
+                                              (they talk to Apps Script in the background)
 ```
 
-When you change anything in `src/` on the `main` branch, the action uploads the new code to the Apps Script project in the **Church 201 Records** sheet and updates the live web app. The app's links stay the same, and the member data in the Sheet is not touched.
+When you change anything in `src/` on the `main` branch, both actions run. The server code goes to the Apps Script project in the **Church 201 Records** sheet, and the pages are rebuilt on ghregistration.marksph.art. Member data in the Sheet is not touched.
+
+The old long `script.google.com/.../exec` links still work too.
+
+> If you ever make a **new** Apps Script deployment (instead of updating the existing one), put its `/exec` address in `site/config.json`.
 
 ## One-time setup for automatic updates
 

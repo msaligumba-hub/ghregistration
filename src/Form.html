@@ -99,7 +99,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--wine2);b
 </main>
 
 <script>
-{
+(async () => {
 const BOOT = <?!= boot ?>;
 const DRAFT_KEY = 'church201_form_draft';
 let photoData = '';
@@ -294,7 +294,7 @@ $('form').addEventListener('submit', e => {
     })
     .submitMembership(d);
 });
-}
+})();
 </script>
 </body>
 </html>

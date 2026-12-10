@@ -162,7 +162,7 @@ code.link{display:block;background:var(--soft);border:1.5px solid var(--line);bo
 <div id="toast" class="toast hide" role="status"></div>
 
 <script>
-{
+(async () => {
 const BOOT = <?!= boot ?>;
 const S = { token: '', me: null, members: [], openCases: {}, settings: {}, view: 'dashboard', photos: {}, filters: { q: '', status: '', ministry: '', group: '' } };
 const $ = id => document.getElementById(id);
@@ -300,6 +300,7 @@ async function start() {
     const d = await call('bootstrap');
     S.me = d.me; S.members = d.members; S.openCases = d.openCases || {}; S.settings = d.settings; S.greetingsToday = d.greetingsToday || []; S.greetingsSent = d.greetingsSent; S.messengerLink = d.messengerLink || '';
     if (d.appUrl) BOOT.appUrl = d.appUrl;
+    if (d.siteUrl) BOOT.siteUrl = d.siteUrl;
     BOOT.ministries = d.settings.MinistryList;
     $('churchName').textContent = d.settings.ChurchName || BOOT.church;
     $('whoName').textContent = (S.me.n || S.me.u) + ' · ' + S.me.r;
@@ -427,7 +428,7 @@ function sendToGroup(text, what) {
     call('markGreetingsSent', { what }).then(r => { S.greetingsSent = r; if (S.view === 'dashboard' && $('modal').classList.contains('hide')) viewDashboard(); }).catch(() => {});
   });
 }
-function formLink() { return BOOT.appUrl ? BOOT.appUrl + '?page=form' : ''; }
+function formLink() { return BOOT.siteUrl ? BOOT.siteUrl + '/form' : (BOOT.appUrl ? BOOT.appUrl + '?page=form' : ''); }
 function shareFormModal() {
   const link = formLink();
   modal('<h2>Share the membership form</h2><p>Send this link to members (Messenger, Viber, SMS, or a QR code on the bulletin). They do not need an account. New forms appear on your dashboard under <b>New forms to review</b>.</p>' +
@@ -819,7 +820,7 @@ function userModal(u) {
 window.addEventListener('hashchange', () => { if (S.me && location.hash.slice(1) !== S.view) go(location.hash.slice(1) || 'dashboard'); });
 try { S.token = sessionStorage.getItem('c201_token') || ''; } catch (e) {}
 if (S.token) start(); else showLogin();
-}
+})();
 </script>
 </body>
 </html>

@@ -192,26 +192,25 @@ function createLoginFromMenu() {
 }
 
 function showLinks() {
-  const url = ScriptApp.getService().getUrl();
-  const ui = SpreadsheetApp.getUi();
-  if (!url) {
-    ui.alert('The app is not deployed yet. In Apps Script: Deploy > New deployment > Web app.');
-    return;
-  }
-  ui.alert('201 app (staff login):\n' + url + '\n\nMembership form (share with members):\n' + url + '?page=form');
+  const site = siteUrl_();
+  SpreadsheetApp.getUi().alert('201 app (staff login):\n' + site + '\n\nMembership form (share with members):\n' + site + '/form');
 }
 
 /* ------------------------------------------------------------------ */
 /* Web app entry                                                      */
 /* ------------------------------------------------------------------ */
 
-function doGet(e) {
-  const page = e && e.parameter && e.parameter.page === 'form' ? 'Form' : 'App';
-  if (!PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID')) {
-    return HtmlService.createHtmlOutput('<p style="font:16px sans-serif;padding:24px">This app is not set up yet. Open the Google Sheet and choose Church 201 &gt; Set up the system.</p>');
-  }
-  const t = HtmlService.createTemplateFromFile(page);
-  t.boot = safeJson_({
+const DEFAULT_SITE_URL = 'https://ghregistration.marksph.art';
+
+// The website people use. The pages live on GitHub Pages and talk to this script through doPost.
+function siteUrl_() {
+  let v = '';
+  try { v = getSetting_('SiteUrl'); } catch (e) { /* not set up yet */ }
+  return String(v || DEFAULT_SITE_URL).replace(/\/+$/, '');
+}
+
+function bootData_() {
+  return {
     church: getSetting_('ChurchName') || 'Our Church',
     sections: SECTIONS,
     fields: FIELDS,
@@ -219,12 +218,56 @@ function doGet(e) {
     statuses: STATUSES,
     caseStatuses: CASE_STATUSES,
     caseActions: CASE_ACTIONS,
-    appUrl: ScriptApp.getService().getUrl() || ''
-  });
+    appUrl: ScriptApp.getService().getUrl() || '',
+    siteUrl: siteUrl_()
+  };
+}
+
+function isSetUp_() {
+  return !!PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
+}
+
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  if (p.action === 'boot') {
+    return json_(isSetUp_() ? bootData_() : { __error: 'This app is not set up yet.' });
+  }
+  // The pages are also still served here, so old links keep working.
+  const page = p.page === 'form' ? 'Form' : 'App';
+  if (!isSetUp_()) {
+    return HtmlService.createHtmlOutput('<p style="font:16px sans-serif;padding:24px">This app is not set up yet. Open the Google Sheet and choose Church 201 &gt; Set up the system.</p>');
+  }
+  const t = HtmlService.createTemplateFromFile(page);
+  t.boot = safeJson_(bootData_());
   const title = page === 'Form' ? 'Membership Form' : '201 Files';
   return t.evaluate()
     .setTitle(title + ' | ' + (getSetting_('ChurchName') || 'Church'))
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+// JSON API for the website. Only these three functions can be called from outside;
+// login and api() do their own password and session checks.
+const PUBLIC_FUNCTIONS = { submitMembership: submitMembership, login: login, api: api };
+
+function doPost(e) {
+  let req;
+  try {
+    req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+  } catch (err) {
+    return json_({ __error: 'Bad request.' });
+  }
+  const fn = PUBLIC_FUNCTIONS[req.fn];
+  if (!fn) return json_({ __error: 'Unknown request.' });
+  try {
+    const args = Array.isArray(req.args) ? req.args.slice(0, 3) : [];
+    return json_({ result: fn.apply(null, args) });
+  } catch (err) {
+    return json_({ __error: err.message || 'Server error.' });
+  }
+}
+
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 
 function safeJson_(o) {
@@ -283,7 +326,7 @@ function notifyNewSubmission_(rec) {
   const to = getSetting_('NotifyEmail');
   if (!to) return;
   try {
-    const url = ScriptApp.getService().getUrl();
+    const url = siteUrl_();
     MailApp.sendEmail(to, 'New membership form: ' + rec.FirstName + ' ' + rec.LastName,
       'A new membership form was submitted.\n\nName: ' + rec.FirstName + ' ' + rec.LastName +
       '\nReference: ' + rec.MemberID + '\n\nReview it in the 201 app: ' + url);
@@ -392,7 +435,8 @@ function apiBootstrap_(p, s) {
     greetingsToday: (greetingsDigest_(1)[0] || { items: [] }).items,
     greetingsSent: greetingsSent_(),
     messengerLink: getSetting_('MessengerLink'),
-    appUrl: ScriptApp.getService().getUrl() || ''
+    appUrl: ScriptApp.getService().getUrl() || '',
+    siteUrl: siteUrl_()
   };
 }
 
@@ -864,7 +908,7 @@ function sendGreetingsEmail_(force) {
       return '<li><b>' + e(niceDate_(d.date)) + ':</b> ' + d.items.map(function (g) { return e(g.who) + ' (' + e(g.type.toLowerCase()) + ', ' + e(g.detail) + ')'; }).join('; ') + '</li>';
     }).join('') + '</ul>' : '<p>None in the next 7 days.</p>';
   }
-  const url = ScriptApp.getService().getUrl();
+  const url = siteUrl_();
   if (url) html += '<p style="font-size:13px;color:#655b60">To post: open the 201 app and tap <b>Send to group chat</b> on the dashboard: ' + e(url) + '</p>';
   html += '</div>';
   const plain = today.map(function (g) { return g.text; }).join('\n\n') || 'No greetings today.';
