@@ -1,0 +1,10 @@
+# Google login tokens and local clasp settings: never commit these
+.clasprc.json
+.clasp.json
+creds.json
+# Member data exports must never be committed
+*.xlsx
+*.csv
+*.pdf
+node_modules/
+.DS_Store

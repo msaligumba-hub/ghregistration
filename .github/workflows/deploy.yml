@@ -1,0 +1,68 @@
+# Sends the code in src/ to the Google Apps Script project attached to the
+# "Church 201 Records" Google Sheet, then updates the live web app.
+#
+# Runs when files in src/ change on main, or by hand from the Actions tab.
+# Does nothing until the three secrets below are added (see README).
+#   CLASPRC_JSON   - your Google login for clasp (contents of ~/.clasprc.json)
+#   SCRIPT_ID      - Apps Script > Project Settings > Script ID
+#   DEPLOYMENT_ID  - Apps Script > Deploy > Manage deployments > Deployment ID
+
+name: Deploy to Google Apps Script
+
+on:
+  push:
+    branches: [main]
+    paths: ['src/**']
+  workflow_dispatch:
+
+concurrency:
+  group: apps-script-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+      SCRIPT_ID: ${{ secrets.SCRIPT_ID }}
+      DEPLOYMENT_ID: ${{ secrets.DEPLOYMENT_ID }}
+    steps:
+      - name: Check the secrets are set
+        id: check
+        run: |
+          if [ -z "$CLASPRC_JSON" ] || [ -z "$SCRIPT_ID" ]; then
+            echo "::notice::Skipping deploy: add the CLASPRC_JSON and SCRIPT_ID secrets first (see README)."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.ready == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.ready == 'true'
+        with:
+          node-version: '20'
+
+      - name: Install clasp
+        if: steps.check.outputs.ready == 'true'
+        run: npm install -g @google/clasp@2.4.2
+
+      - name: Sign in and point clasp at the project
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          printf '%s' "$CLASPRC_JSON" > "$HOME/.clasprc.json"
+          printf '{"scriptId":"%s","rootDir":"src"}' "$SCRIPT_ID" > .clasp.json
+
+      - name: Push code to Apps Script
+        if: steps.check.outputs.ready == 'true'
+        run: clasp push --force
+
+      - name: Update the live web app
+        if: steps.check.outputs.ready == 'true' && env.DEPLOYMENT_ID != ''
+        run: clasp deploy --deploymentId "$DEPLOYMENT_ID" --description "GitHub ${GITHUB_SHA::7}"
+
+      - name: Clean up login file
+        if: always()
+        run: rm -f "$HOME/.clasprc.json" .clasp.json
