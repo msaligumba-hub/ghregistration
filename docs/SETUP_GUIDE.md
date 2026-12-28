@@ -59,6 +59,8 @@ You now have two links:
 - **201 app (for you and staff):** the Web app URL
 - **Membership form (for members):** the same URL with `?page=form` added to the end
 
+For Greater Heights, share the church's own addresses instead: the 201 app is <https://ghregistration.marksph.art> and the membership form is <https://ghregistration.marksph.art/registration>.
+
 You can see both any time under **Church 201 › Show app links** in the Sheet, or in the app under **Settings**.
 
 > **Why "Anyone"?** So members can open the form without signing in to Google. The 201 app is still protected by your username and password. Every record view, change and export is checked against the logins, and staff logins never see disciplinary records.
