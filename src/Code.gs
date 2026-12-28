@@ -41,7 +41,6 @@ const MAX_IDS = 5;
 
 const FIELDS = [
   { k: 'GovIDs', l: 'Government IDs (one per line: type, number)', s: 'ids', t: 'textarea', ids: ID_TYPES, max: MAX_IDS, form: true },
-  { k: 'PrecinctNo', l: 'Barangay precinct number', s: 'ids', t: 'text', form: true },
   { k: 'LastName', l: 'Last name', s: 'personal', t: 'text', form: true, req: true },
   { k: 'FirstName', l: 'First name', s: 'personal', t: 'text', form: true, req: true },
   { k: 'MiddleName', l: 'Middle name', s: 'personal', t: 'text', form: true },
@@ -469,6 +468,7 @@ const API = {
   deleteMember: { run: apiDeleteMember_, admin: true },
   getPhoto: { run: apiGetPhoto_ },
   memberFolder: { run: apiMemberFolder_ },
+  addId: { run: apiAddId_ },
   listCases: { run: apiListCases_, admin: true },
   saveCase: { run: apiSaveCase_, admin: true },
   deleteCase: { run: apiDeleteCase_, admin: true },
@@ -700,6 +700,27 @@ function apiMemberFolder_(p) {
   const found = DriveApp.getFolderById(getSetting_('MemberFoldersId') || MEMBER_FOLDERS_ID)
     .searchFolders('title contains "' + p.memberId + '"');
   return found.hasNext() ? found.next().getUrl() : '';
+}
+
+function apiAddId_(p, s) {
+  const type = ID_TYPES.indexOf(p.type) >= 0 ? p.type : 'Other government ID';
+  const image = parseImage_(p.photo);
+  const number = clip_(p.number, 60).replace(/\n/g, ' ');
+  return withLock_(function () {
+    const sh = sheet_(SHEET.members);
+    addMissingColumns_(sh, MEMBER_COLS);
+    const cols = headers_(sh);
+    const row = findRow_(sh, cols, 'MemberID', p.memberId);
+    if (!row) throw new Error('Member not found.');
+    const rec = rowObj_(sh, cols, row);
+    // save the photo first: a number must not be listed for a photo that failed to upload
+    memberFolder_(rec).createFile(image.blob.setName(type + '.' + image.ext));
+    rec.GovIDs = (rec.GovIDs ? rec.GovIDs + '\n' : '') + type + ', ' + number;
+    rec.UpdatedAt = now_();
+    writeRow_(sh, cols, row, rec);
+    logAction_(s.u, 'Added ID', rec.MemberID, type);
+    return stripRow_(rec);
+  });
 }
 
 function apiExportPdf_(p, s) {

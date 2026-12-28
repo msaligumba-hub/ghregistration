@@ -239,7 +239,7 @@ function busy(btn, on, label) {
   if (on) { btn.dataset.l = btn.textContent; btn.disabled = true; btn.innerHTML = '<span class="spin"></span> ' + esc(label || 'Working…'); }
   else { btn.disabled = false; btn.textContent = btn.dataset.l || 'OK'; }
 }
-function resizeImage(file) {
+function resizeImage(file, max = 640) {
   return new Promise((resolve, reject) => {
     const r = new FileReader();
     r.onerror = () => reject(new Error('Could not read the photo.'));
@@ -247,7 +247,7 @@ function resizeImage(file) {
       const img = new Image();
       img.onerror = () => reject(new Error('That file is not a picture. Try a JPG or PNG.'));
       img.onload = () => {
-        const s = Math.min(1, 640 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        const s = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
         c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
         resolve(c.toDataURL('image/jpeg', 0.85));
@@ -516,7 +516,7 @@ function viewProfile(id) {
     '<div class="row" style="margin:8px 0">' + chip(m.Status) + (m.ConsentGiven === 'Yes' ? '<span class="chip Restored">Privacy consent ✓</span>' : '<span class="chip Pending">No consent on file</span>') + '</div>' +
     '<div class="small muted">Mobile: ' + esc(m.Mobile || '—') + ' · Email: ' + esc(m.Email || '—') + '</div>' +
     '<div class="small muted">Added ' + esc(niceDate(m.SubmittedAt)) + ' · Last updated ' + esc(niceDate(m.UpdatedAt)) + '</div>' +
-    '<div class="row noprint" style="margin-top:12px"><button class="btn pri" id="edit">Edit record</button><button class="btn sec" id="pdf">Export 201 PDF</button><a class="btn sec hide" id="folder" target="_blank" rel="noopener">Open Drive folder</a>' +
+    '<div class="row noprint" style="margin-top:12px"><button class="btn pri" id="edit">Edit record</button><button class="btn sec" id="pdf">Export 201 PDF</button><button class="btn sec" id="addId">Upload ID</button><a class="btn sec hide" id="folder" target="_blank" rel="noopener">Open Drive folder</a>' +
     '<select id="quickStatus" aria-label="Change status" style="width:auto">' + BOOT.statuses.map(s => '<option' + (s === m.Status ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '</select>' +
     (isAdmin() ? '<button class="btn dan" id="del">Delete</button>' : '') + '</div>' +
     (m.Status === 'Pending review' ? '<p class="lock" style="margin-top:12px">This came from the membership form. Check the details, then change the status (for example to <b>Member</b> or <b>Visitor</b>) to accept it.</p>' : '') +
@@ -530,6 +530,7 @@ function viewProfile(id) {
   $('back').onclick = e => { e.preventDefault(); go('members'); };
   $('edit').onclick = () => go('e-' + id);
   $('pdf').onclick = () => pdfModal(m);
+  $('addId').onclick = () => idModal(m);
   $('quickStatus').onchange = async e => {
     const st = e.target.value;
     try {
@@ -548,6 +549,50 @@ function viewProfile(id) {
   call('getLog', { memberId: id, limit: 50 }).then(rows => {
     $('hist').innerHTML = rows.length ? '<table class="tbl"><tbody>' + rows.map(r => '<tr style="cursor:default"><td class="id">' + esc(r.Timestamp) + '</td><td><b>' + esc(r.Action) + '</b> by ' + esc(r.User) + '<div class="muted">' + esc(r.Details) + '</div></td></tr>').join('') + '</tbody></table>' : '<span class="muted">No history yet.</span>';
   }).catch(err => { $('hist').textContent = err.message; });
+}
+
+function idModal(m) {
+  const types = (BOOT.fields.find(f => f.k === 'GovIDs') || {}).ids || [];
+  modal('<h2>Upload ID</h2><p>For <b>' + esc(fullName(m)) + '</b>. The photo is saved in their Drive folder.</p>' +
+    '<label class="lb" for="iType">Type of ID</label><select id="iType">' + types.map(t => '<option>' + esc(t) + '</option>').join('') + '</select>' +
+    '<label class="lb" for="iFile" style="margin-top:12px">Photo of the ID</label><input type="file" id="iFile" accept="image/*">' +
+    '<label class="lb" for="iNum" style="margin-top:12px">ID number</label><input type="text" id="iNum" autocomplete="off"><p id="iNote" class="small muted" aria-live="polite"></p>' +
+    '<div class="row" style="justify-content:flex-end"><button class="btn sec" id="iNo">Cancel</button><button class="btn pri" id="iGo">Save ID</button></div>');
+  const type = $('iType'), file = $('iFile'), num = $('iNum'), note = $('iNote');
+  let photo = '', auto = '', turn = 0;
+  const scan = () => {
+    const mine = ++turn;
+    if (!photo) return;
+    if (num.value === auto) num.value = auto = '';
+    note.textContent = 'Reading the ID…';
+    const fail = () => { if (mine === turn) note.textContent = 'Could not read the number. Please type it in.'; };
+    google.script.run.withFailureHandler(fail).withSuccessHandler(res => {
+      if (mine !== turn) return;
+      if (!res || !res.ok || !res.number) return fail();
+      if (num.value) { note.textContent = ''; return; }
+      num.value = auto = res.number;
+      note.textContent = 'Read from the photo. Please check that it is correct.';
+    }).scanId(photo, type.value);
+  };
+  type.onchange = scan;
+  file.onchange = async () => {
+    photo = ''; note.textContent = '';
+    if (!file.files[0]) return;
+    try { photo = await resizeImage(file.files[0], 1600); } catch (err) { note.textContent = err.message; return; }
+    scan();
+  };
+  $('iNo').onclick = closeModal;
+  $('iGo').onclick = async () => {
+    if (!photo) { note.textContent = 'Choose a photo of the ID first.'; return; }
+    const btn = $('iGo');
+    busy(btn, true, 'Saving…');
+    try {
+      const saved = await call('addId', { memberId: m.MemberID, type: type.value, number: num.value.trim(), photo: photo });
+      Object.assign(m, saved);
+      closeModal(); toast('ID saved');
+      viewProfile(m.MemberID);
+    } catch (err) { busy(btn, false); note.textContent = err.message; }
+  };
 }
 
 function pdfModal(m) {
