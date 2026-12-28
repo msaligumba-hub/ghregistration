@@ -544,6 +544,35 @@ function apiBootstrap_(p, s) {
 }
 
 function apiSaveMember_(p, s) {
+  const rec = saveMemberRecord_(p, s);
+  refresh201_(rec, s);
+  return rec;
+}
+
+// Keeps one up-to-date 201 PDF in the member's folder. Runs outside the lock, and never fails a save.
+// Disciplinary records are never included: the folder is shared.
+function refresh201_(rec, s) {
+  try {
+    writeMember201_(rec, memberPdf_(rec, [], false, rec.PhotoId ? apiGetPhoto_({ id: rec.PhotoId }) : '', s));
+  } catch (e) {
+    logAction_(s.u, '201 PDF not updated', rec.MemberID, e.message);
+  }
+}
+
+// New copy first, then the old ones go: a failure leaves the previous PDF in place.
+function writeMember201_(rec, pdf) {
+  const folder = memberFolder_(rec);
+  const file = folder.createFile(pdf);
+  const files = folder.getFiles();
+  while (files.hasNext()) {
+    const f = files.next();
+    const name = f.getName();
+    if (f.getId() !== file.getId() && name.indexOf('201 - ') === 0 && name.indexOf('(' + rec.MemberID + ').pdf') > 0) f.setTrashed(true);
+  }
+  return file;
+}
+
+function saveMemberRecord_(p, s) {
   const m = p.member || {};
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -703,6 +732,12 @@ function apiMemberFolder_(p) {
 }
 
 function apiAddId_(p, s) {
+  const rec = addIdRecord_(p, s);
+  refresh201_(rec, s);
+  return rec;
+}
+
+function addIdRecord_(p, s) {
   const type = ID_TYPES.indexOf(p.type) >= 0 ? p.type : 'Other government ID';
   const image = parseImage_(p.photo);
   const number = clip_(p.number, 60).replace(/\n/g, ' ');
@@ -734,8 +769,7 @@ function apiExportPdf_(p, s) {
   let url = '';
   try {
     // disciplinary records stay out of the shared member folders
-    const folder = includeCases ? DriveApp.getFolderById(getSetting_('PdfFolderId')) : memberFolder_(m);
-    url = folder.createFile(pdf).getUrl();
+    url = (includeCases ? DriveApp.getFolderById(getSetting_('PdfFolderId')).createFile(pdf) : writeMember201_(m, pdf)).getUrl();
   } catch (e) { /* still return the file */ }
   logAction_(s.u, 'Exported 201 PDF', m.MemberID, includeCases ? 'With disciplinary records' : 'Without disciplinary records');
   return { name: name, base64: Utilities.base64Encode(pdf.getBytes()), url: url };
