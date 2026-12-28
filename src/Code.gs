@@ -627,6 +627,10 @@ function saveMemberRecord_(p, s) {
       rec.ConsentGiven = 'Yes';
       rec.ConsentDate = now_() + ' (paper form, recorded by ' + s.u + ')';
     }
+    // membership date on becoming a Member; never for new records (old members being encoded), never overwritten
+    if (row && rec.Status === 'Member' && before.Status !== 'Member' && !rec.MembershipDate) {
+      rec.MembershipDate = now_().slice(0, 10);
+    }
     // record when they left, unless staff typed a date
     if (rec.Status === 'Left the church' && before.Status !== rec.Status && (rec.DateLeft || '') === (before.DateLeft || '')) {
       rec.DateLeft = now_().slice(0, 10);
