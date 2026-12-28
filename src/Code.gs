@@ -104,6 +104,7 @@ function onOpen() {
     .addItem('2. Create or reset a login', 'createLoginFromMenu')
     .addItem('3. Turn on weekly automatic backup', 'installWeeklyBackup')
     .addItem('4. Turn on daily birthday & anniversary greetings', 'installDailyGreetings')
+    .addItem('5. Turn on daily 201 PDF check', 'installDaily201Check')
     .addSeparator()
     .addItem('Back up now', 'backupFromMenu')
     .addItem('Show app links', 'showLinks')
@@ -376,7 +377,7 @@ function addMissingColumns_(sh, wanted) {
 
 function memberFolder_(rec) {
   const root = DriveApp.getFolderById(getSetting_('MemberFoldersId') || MEMBER_FOLDERS_ID);
-  const found = root.searchFolders('title contains "' + rec.MemberID + '"');
+  const found = root.searchFolders('title contains "' + rec.MemberID + '" and trashed = false');
   return found.hasNext() ? found.next() : root.createFolder(rec.MemberID + ' - ' + rec.LastName + ', ' + rec.FirstName);
 }
 
@@ -572,6 +573,39 @@ function writeMember201_(rec, pdf) {
   return file;
 }
 
+function installDaily201Check() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'daily201Job') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('daily201Job').timeBased().everyDays(1).atHour(3).create();
+  SpreadsheetApp.getUi().alert('Daily check is on. Around 3 AM, any member with no 201 PDF in their folder gets a new one.');
+}
+
+// Recreates missing 201 PDFs. Stops before the 6 minute limit; the next run does the rest.
+function daily201Job() {
+  const start = Date.now();
+  const members = readTable_(SHEET.members);
+  for (let i = 0; i < members.length && Date.now() - start < 270000; i++) {
+    const m = members[i];
+    if (!m.MemberID) continue;
+    try {
+      if (!has201_(m)) refresh201_(m, { u: '(automatic)' });
+    } catch (e) {
+      logAction_('(automatic)', '201 PDF check failed', m.MemberID, e.message);
+    }
+  }
+}
+
+function has201_(rec) {
+  const files = memberFolder_(rec).getFiles();
+  while (files.hasNext()) {
+    const f = files.next();
+    const name = f.getName();
+    if (!f.isTrashed() && name.indexOf('201 - ') === 0 && name.indexOf('(' + rec.MemberID + ').pdf') > 0) return true;
+  }
+  return false;
+}
+
 function saveMemberRecord_(p, s) {
   const m = p.member || {};
   const lock = LockService.getScriptLock();
@@ -727,7 +761,7 @@ function apiDeleteCase_(p, s) {
 function apiMemberFolder_(p) {
   if (!/^CM-\d{4}-\d{4,}$/.test(String(p.memberId))) return '';
   const found = DriveApp.getFolderById(getSetting_('MemberFoldersId') || MEMBER_FOLDERS_ID)
-    .searchFolders('title contains "' + p.memberId + '"');
+    .searchFolders('title contains "' + p.memberId + '" and trashed = false');
   return found.hasNext() ? found.next().getUrl() : '';
 }
 
@@ -780,45 +814,100 @@ function memberPdf_(m, cases, includeCases, photo, s) {
     .getAs('application/pdf').setName('201 - ' + m.LastName + ', ' + m.FirstName + ' (' + m.MemberID + ').pdf');
 }
 
+// Letterhead images live in Drive (Church 201 Files > Letterhead) so the signature is never in the public repo.
+function letterhead_() {
+  const out = { header: '', footer: '', signature: '' };
+  try {
+    const found = DriveApp.getFolderById(getSetting_('RootFolderId')).getFoldersByName('Letterhead');
+    if (!found.hasNext()) return out;
+    const folder = found.next();
+    Object.keys(out).forEach(function (k) {
+      const files = folder.getFilesByName('lh-' + k + '.png');
+      if (files.hasNext()) out[k] = 'data:image/png;base64,' + Utilities.base64Encode(files.next().getBlob().getBytes());
+    });
+  } catch (e) {}
+  return out;
+}
+
+function pdfValue_(f, m) {
+  let v = m[f.k] || '';
+  if (f.k === 'SmallGroup') {
+    const on = String(v).split(',').map(function (x) { return x.trim(); });
+    const all = f.opts.concat(on.filter(function (x) { return x && f.opts.indexOf(x) < 0; }));
+    return all.map(function (o) { return (on.indexOf(o) >= 0 ? '&#9746; ' : '&#9744; ') + esc_(o); }).join(' &nbsp; ');
+  }
+  if (f.t === 'date' && v) v = niceDate_(v);
+  if (f.k === 'Birthdate' && v) v += ' (age ' + ageOf_(m.Birthdate) + ')';
+  if (f.k === 'Children' && v) v = String(v).split('\n').map(function (line) {
+    return line.split(',').map(function (x) { return niceDate_(x.trim()); }).join(', ');
+  }).join('\n');
+  return v ? esc_(v).replace(/\n/g, '<br>') : '&mdash;';
+}
+
+// Short fields sit three to a row; long ones take a whole row.
+function pdfSection_(sec, m) {
+  const rows = [];
+  let row = [];
+  FIELDS.filter(function (f) { return f.s === sec.id; }).forEach(function (f) {
+    const wide = f.t === 'textarea' || f.t === 'multi';
+    if (row.length && (wide || row.length === 3)) { rows.push(row); row = []; }
+    row.push(f);
+    if (wide) { rows.push(row); row = []; }
+  });
+  if (row.length) rows.push(row);
+  return '<h2>' + esc_(sec.label.replace(/:$/, '')) + '</h2>' + rows.map(function (r) {
+    const wide = r[0].t === 'textarea' || r[0].t === 'multi';
+    let cells = r.map(function (f) {
+      const label = f.k === 'SmallGroup' ? 'Generations' : f.l.replace(/ \(one per line.*\)$/, '');
+      return '<td width="' + (wide ? '100%' : '33%') + '"><div class="k">' + esc_(label) + '</div>' + pdfValue_(f, m) + '</td>';
+    }).join('');
+    if (!wide) for (let i = r.length; i < 3; i++) cells += '<td width="33%"></td>';
+    return '<table class="f"><tr>' + cells + '</tr></table>';
+  }).join('');
+}
+
 function pdfHtml_(m, cases, includeCases, photo, s) {
   const e = esc_;
   const church = getSetting_('ChurchName') || 'Church';
   const fullName = [m.FirstName, m.MiddleName, m.LastName, m.Suffix].filter(String).join(' ');
+  const lh = letterhead_();
+  const brown = '#6b4a12';
+  const img = function (src, width) { return src ? '<img src="' + src + '" width="' + width + '">' : ''; };
+  const head = (lh.header ? img(lh.header, '100%') : '<div class="church">' + e(church) + '</div>') +
+    '<table class="title"><tr><td class="t">Member 201 file</td><td class="tab" width="180">Member ID<div class="id">' + e(m.MemberID) + '</div></td></tr></table>';
+  const stat = function (label, value) { return '<td><div class="k">' + label + '</div>' + e(value || '') + '</td>'; };
   let h = '<html><head><style>' +
-    'body{font-family:Arial,Helvetica,sans-serif;font-size:10.5pt;color:#1d1b1e;margin:0}' +
-    '.top{border-bottom:3px solid #6b1f3a;padding-bottom:8px;margin-bottom:12px}' +
-    '.church{font-size:15pt;font-weight:bold;color:#6b1f3a}.doc{font-size:9pt;color:#555;letter-spacing:1px}' +
-    'table{width:100%;border-collapse:collapse}' +
-    'h2{font-size:11pt;color:#fff;background:#6b1f3a;padding:4px 8px;margin:14px 0 0}' +
-    'td{border:1px solid #d9cfd3;padding:5px 7px;vertical-align:top}' +
-    'td.l{width:34%;background:#f6f1f3;color:#555;font-size:9.5pt}' +
-    '.name{font-size:17pt;font-weight:bold}.meta{color:#555;font-size:9.5pt}' +
-    '.case{margin-top:8px}.foot{margin-top:18px;font-size:8.5pt;color:#777;border-top:1px solid #ccc;padding-top:6px}' +
+    'body{font-family:Arial,Helvetica,sans-serif;font-size:9.5pt;color:#1d1b1e;margin:0}' +
+    '.church{font-family:Georgia,serif;font-size:15pt;color:' + brown + '}' +
+    'table{width:100%;border-collapse:collapse}td{vertical-align:top;padding:0;text-align:left}' +
+    '.title{margin:8px 0 0;border-bottom:2px solid ' + brown + '}' +
+    '.t{font-family:Georgia,serif;font-size:16pt;color:' + brown + ';vertical-align:bottom;padding-bottom:4px}' +
+    '.tab{background:' + brown + ';color:#fff;font-size:7.5pt;padding:4px 10px}.id{font-family:Georgia,serif;font-size:13pt}' +
+    '.name{font-family:Georgia,serif;font-size:21pt}.meta{color:#6e6669}' +
+    '.k{color:#6e6669;font-size:7.5pt}' +
+    'h2{font-family:Georgia,serif;font-weight:normal;font-size:11pt;color:' + brown + ';border-bottom:1px solid ' + brown + ';margin:9px 0 0;padding-bottom:2px}' +
+    '.f td{padding:3px 8px 3px 0;border-bottom:1px solid #e8e2d8}' +
+    '.case{margin-top:8px}.case td{border:1px solid #e8e2d8;padding:4px 6px}td.l{width:34%;color:#6e6669}' +
+    '.foot{margin-top:8px;font-size:7.5pt;color:#6e6669;border-top:1px solid #c9bfc3;padding-top:4px}' +
     '.conf{color:#9b1c1c;font-weight:bold}' +
     '</style></head><body>';
-  h += '<div class="top"><div class="church">' + e(church) + '</div><div class="doc">MEMBER 201 FILE &middot; CONFIDENTIAL</div></div>';
-  h += '<table><tr><td style="border:0;width:120px;padding:0 12px 0 0">' +
-    (photo ? '<img src="' + photo + '" style="width:110px;height:130px;object-fit:cover;border:1px solid #ccc">' :
-      '<div style="width:110px;height:130px;border:1px solid #ccc;background:#f3eef0;text-align:center;line-height:130px;color:#999">No photo</div>') +
-    '</td><td style="border:0;padding:0"><div class="name">' + e(fullName) + '</div>' +
-    (m.Nickname ? '<div class="meta">"' + e(m.Nickname) + '"</div>' : '') +
-    '<div class="meta" style="margin-top:6px">Member ID: <b>' + e(m.MemberID) + '</b></div>' +
-    '<div class="meta">Status: <b>' + e(m.Status) + '</b></div>' +
-    '<div class="meta">Record source: ' + e(m.Source) + ' &middot; Since ' + e(m.SubmittedAt) + '</div>' +
-    '<div class="meta">Data privacy consent: ' + e(m.ConsentGiven || 'Not recorded') + (m.ConsentDate ? ' (' + e(m.ConsentDate) + ')' : '') + '</div>' +
-    '</td></tr></table>';
+  const foot = '<div class="foot"><span class="conf">Confidential.</span> Protected under the Data Privacy Act of 2012 (RA 10173). ' +
+    'For authorized church use only. Generated ' + e(now_()) + ' by ' + e(s.n || s.u) + '.</div>' + img(lh.footer, '100%');
 
-  SECTIONS.forEach(function (sec) {
-    const fs = FIELDS.filter(function (f) { return f.s === sec.id; });
-    h += '<h2>' + e(sec.label) + '</h2><table>';
-    fs.forEach(function (f) {
-      let v = m[f.k] || '';
-      if (f.t === 'date' && v) v = niceDate_(v);
-      if (f.k === 'Birthdate' && m.Birthdate) v += ' (age ' + ageOf_(m.Birthdate) + ')';
-      h += '<tr><td class="l">' + e(f.l) + '</td><td>' + (v ? e(v).replace(/\n/g, '<br>') : '&mdash;') + '</td></tr>';
-    });
-    h += '</table>';
-  });
+  h += head + '<table style="margin-top:10px"><tr><td width="122">' +
+    (photo ? '<img src="' + photo + '" width="108" height="128">' :
+      '<div style="width:108px;height:128px;line-height:128px;background:#f1ecee;text-align:center;color:#8d8387">No photo</div>') +
+    '</td><td><div class="name">' + e(fullName) + '</div>' +
+    (m.Nickname ? '<div class="meta">Goes by "' + e(m.Nickname) + '"</div>' : '') +
+    '<table class="f" style="margin-top:14px"><tr>' + stat('Status', m.Status) +
+    stat('Membership date', niceDate_(m.MembershipDate)) +
+    stat('Privacy consent', (m.ConsentGiven || 'Not recorded') + (m.ConsentDate ? ', ' + niceDate_(String(m.ConsentDate).slice(0, 10)) : '')) +
+    '</tr></table><div class="k" style="margin-top:4px">Record source: ' + e(m.Source) + ', since ' + e(m.SubmittedAt) + '</div></td></tr></table>';
+
+  const second = ['church', 'ministry', 'office'];
+  SECTIONS.forEach(function (sec) { if (second.indexOf(sec.id) < 0) h += pdfSection_(sec, m); });
+  h += foot + '<div style="page-break-before:always"></div>' + head;
+  SECTIONS.forEach(function (sec) { if (second.indexOf(sec.id) >= 0) h += pdfSection_(sec, m); });
 
   if (includeCases) {
     h += '<h2>Disciplinary records</h2>';
@@ -837,9 +926,8 @@ function pdfHtml_(m, cases, includeCases, photo, s) {
         '</table>';
     });
   }
-  h += '<div class="foot"><span class="conf">CONFIDENTIAL.</span> Contains personal and sensitive personal information protected under the Data Privacy Act of 2012 (RA 10173). ' +
-    'For authorized church use only. Generated ' + e(now_()) + ' by ' + e(s.n || s.u) + '.</div>';
-  return h + '</body></html>';
+  if (lh.signature) h += '<div style="margin-top:28px">' + img(lh.signature, '270') + '</div>';
+  return h + foot + '</body></html>';
 }
 
 function row2_(label, value, raw) {
@@ -953,6 +1041,7 @@ function greetSettings_() {
   return {
     GreetingsOn: getSetting_('GreetingsOn') === 'Yes',
     GreetingsEmail: getSetting_('GreetingsEmail'),
+    GreetingsBcc: getSetting_('GreetingsBcc'),
     UseTitles: getSetting_('UseTitles') !== 'No',
     BirthdayTemplate: getSetting_('BirthdayTemplate') || DEFAULT_BDAY_TPL,
     AnniversaryTemplate: getSetting_('AnniversaryTemplate') || DEFAULT_ANNIV_TPL,
@@ -1093,7 +1182,7 @@ function sendGreetingsEmail_(force) {
   if (url) html += '<p style="font-size:13px;color:#655b60">To post: open the 201 app and tap <b>Send to group chat</b> on the dashboard: ' + e(url) + '</p>';
   html += '</div>';
   const plain = today.map(function (g) { return g.text; }).join('\n\n') || 'No greetings today.';
-  MailApp.sendEmail({ to: to, subject: subject, body: plain, htmlBody: html, name: (getSetting_('ChurchName') || 'Church') + ' 201' });
+  MailApp.sendEmail({ to: to, bcc: gs.GreetingsBcc || '', subject: subject, body: plain, htmlBody: html, name: (getSetting_('ChurchName') || 'Church') + ' 201' });
   return { sent: true, to: to, count: today.length };
 }
 
@@ -1123,6 +1212,7 @@ function apiGreetings_() {
 
 function apiSaveGreetings_(p, s) {
   if (p.GreetingsEmail !== undefined) setSetting_('GreetingsEmail', clip_(p.GreetingsEmail, 200));
+  if (p.GreetingsBcc !== undefined) setSetting_('GreetingsBcc', clip_(p.GreetingsBcc, 200));
   if (p.BirthdayTemplate !== undefined) setSetting_('BirthdayTemplate', clip_(p.BirthdayTemplate, 1000) || DEFAULT_BDAY_TPL);
   if (p.AnniversaryTemplate !== undefined) setSetting_('AnniversaryTemplate', clip_(p.AnniversaryTemplate, 1000) || DEFAULT_ANNIV_TPL);
   if (p.UseTitles !== undefined) setSetting_('UseTitles', p.UseTitles ? 'Yes' : 'No');

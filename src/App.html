@@ -815,6 +815,7 @@ async function loadGreetSettings() {
       '<div class="wide"><label class="lb" for="gLink">Messenger group chat link</label><input type="text" id="gLink" inputmode="url" value="' + esc(st.MessengerLink || '') + '" placeholder="https://www.messenger.com/t/1234567890">' +
       '<div class="small muted">On a computer, open the group chat at messenger.com and copy the address from the browser bar. The <b>Send to group chat</b> button opens this chat.</div></div>' +
       '<div class="wide"><label class="lb" for="gMail">Send to (email)</label><input type="email" id="gMail" value="' + esc(st.GreetingsEmail) + '" placeholder="you@gmail.com"></div>' +
+      '<div class="wide"><label class="lb" for="gBcc">BCC (second email, optional)</label><input type="email" id="gBcc" value="' + esc(st.GreetingsBcc || '') + '"></div>' +
       '<div class="wide"><label class="check"><input type="checkbox" id="gTitles"' + (st.UseTitles ? ' checked' : '') + '> Add Bro. / Sis. before names</label></div>' +
       '<div class="wide"><label class="lb" for="gB">Birthday message</label><textarea id="gB">' + esc(st.BirthdayTemplate) + '</textarea><div class="small muted">{name} = full name with Bro./Sis. · {first} = first name only</div></div>' +
       '<div class="wide"><label class="lb" for="gA">Wedding anniversary message</label><textarea id="gA">' + esc(st.AnniversaryTemplate) + '</textarea><div class="small muted">{couple} = both names · {years} = e.g. 10th</div></div>' +
@@ -826,7 +827,7 @@ async function loadGreetSettings() {
     $('gSave').onclick = async () => {
       busy($('gSave'), true, 'Saving…');
       try {
-        await call('saveGreetings', { MessengerLink: $('gLink').value.trim(), GreetingsOn: $('gOn').checked, GreetingsEmail: $('gMail').value, UseTitles: $('gTitles').checked, BirthdayTemplate: $('gB').value, AnniversaryTemplate: $('gA').value });
+        await call('saveGreetings', { MessengerLink: $('gLink').value.trim(), GreetingsOn: $('gOn').checked, GreetingsEmail: $('gMail').value, GreetingsBcc: $('gBcc').value.trim(), UseTitles: $('gTitles').checked, BirthdayTemplate: $('gB').value, AnniversaryTemplate: $('gA').value });
         toast($('gOn').checked ? 'Saved. Daily greetings email is on.' : 'Saved. Daily greetings email is off.');
         const b = await call('bootstrap'); S.greetingsToday = b.greetingsToday || []; S.messengerLink = b.messengerLink || ''; S.greetingsSent = b.greetingsSent;
         loadGreetSettings();

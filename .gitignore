@@ -9,3 +9,5 @@ creds.json
 node_modules/
 .DS_Store
 _site/
+# Letterhead and signature images: kept in Drive, never in this public repo
+mockups/
