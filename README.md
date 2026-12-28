@@ -9,7 +9,7 @@ The web app the church uses for member 201 files:
 ## Links
 
 - **Staff 201 app:** <https://ghregistration.marksph.art>
-- **Membership form (share with members):** <https://ghregistration.marksph.art/form>
+- **Membership form (share with members):** <https://ghregistration.marksph.art/registration>
 
 The pages are hosted on GitHub Pages at the church's own address. The data and server code run on **Google Apps Script**. All member data is kept in the **Church 201 Records** Google Sheet and the **Church 201 Files** folder in Google Drive, **never in this repository**.
 

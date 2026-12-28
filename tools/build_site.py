@@ -1,7 +1,7 @@
 """Builds the website (GitHub Pages) from the Apps Script pages in src/.
 
   src/App.html  -> _site/index.html       (staff 201 app)
-  src/Form.html -> _site/form/index.html  (membership form)
+  src/Form.html -> _site/registration/index.html  (membership form; also /form for old links)
 
 The pages are the same files Apps Script serves; this only swaps the
 server-side settings tag for a call to the Apps Script API (site/api.js).
@@ -37,6 +37,7 @@ if OUT.exists():
     shutil.rmtree(OUT)
 build("App.html", OUT / "index.html", "201 Files | Greater Heights Church")
 build("Form.html", OUT / "form" / "index.html", "Membership Form | Greater Heights Church")
+build("Form.html", OUT / "registration" / "index.html", "Membership Form | Greater Heights Church")
 (OUT / "CNAME").write_text(cfg["domain"] + "\n", encoding="utf-8")
 (OUT / ".nojekyll").write_text("", encoding="utf-8")
 print("done")

@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--wine:#6b1f3a;--wine2:#8c2c4f;--ink:#1f1a1d;--muted:#655b60;--line:#e3d9dd;--soft:#f7f2f4;--bg:#fff;--ok:#0f6b50;--warn:#9a5b00;--err:#a3192f}
 *{box-sizing:border-box;min-width:0}
@@ -20,11 +20,11 @@ a{color:var(--wine2)}
 
 /* top bar */
 .bar{background:var(--wine);color:#fff;position:sticky;top:0;z-index:5}
-.bar .in{max-width:1180px;margin:0 auto;padding:10px max(3vw,14px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.bar .in{max-width:1180px;margin:0 auto;padding:8px max(3vw,12px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .brand{font-family:Fraunces,Georgia,serif;font-size:19px;white-space:nowrap}
 .brand small{display:block;font-family:"Source Sans 3",sans-serif;font-size:12px;opacity:.8}
 nav{display:flex;gap:4px;overflow-x:auto;flex:1}
-nav button{flex:none;background:none;border:0;color:#fff;opacity:.85;padding:10px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;min-height:44px;font-weight:600}
+nav button{flex:none;background:none;border:0;color:#fff;opacity:.85;padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;min-height:44px;font-weight:600}
 nav button:hover{background:rgba(255,255,255,.1);opacity:1}
 nav button.on{background:rgba(255,255,255,.18);opacity:1}
 .who{font-size:14px;display:flex;align-items:center;gap:8px;white-space:nowrap}
@@ -32,12 +32,12 @@ nav button.on{background:rgba(255,255,255,.18);opacity:1}
 @media(max-width:760px){.bar .in{padding-bottom:4px}nav{order:3;flex:0 0 100%;margin:0 -6px}.who{margin-left:auto}}
 @media(max-width:440px){#whoName{display:none}}
 
-main{max-width:1180px;margin:0 auto;padding:24px max(3vw,14px) 60px}
-.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.card{background:var(--bg);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(107,31,58,.06);padding:20px clamp(14px,3vw,26px);margin-bottom:16px}
+main{max-width:1180px;margin:0 auto;padding:24px max(3vw,12px) 60px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.card{background:var(--bg);border-radius:12px;border:1px solid var(--line);padding:20px clamp(12px,3vw,24px);margin-bottom:16px}
 .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
 
-.btn{border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:700;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn{border:0;border-radius:10px;padding:8px 16px;min-height:44px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:4px;justify-content:center;text-decoration:none}
 .btn.pri{background:var(--wine);color:#fff}.btn.pri:hover{background:var(--wine2)}
 .btn.sec{background:#fff;color:var(--wine);border:1.5px solid var(--line)}.btn.sec:hover{border-color:var(--wine2)}
 .btn.dan{background:#fff;color:var(--err);border:1.5px solid #f0c8d0}
@@ -45,81 +45,83 @@ main{max-width:1180px;margin:0 auto;padding:24px max(3vw,14px) 60px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 
 /* stats */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
-.stat{background:#fff;border-radius:12px;padding:16px;border-top:4px solid var(--line);cursor:pointer;text-align:left;border-left:0;border-right:0;border-bottom:0;box-shadow:0 1px 2px rgba(0,0,0,.05)}
-.stat b{display:block;font-family:Fraunces,Georgia,serif;font-size:36px;line-height:1.05;font-weight:600}
-.stat span{color:var(--muted);font-size:14px;font-weight:600}
-.stat.s1{border-top-color:var(--wine)}.stat.s2{border-top-color:#2f6f8f}.stat.s3{border-top-color:#b07b18}.stat.s4{border-top-color:var(--err)}.stat.s5{border-top-color:#8a8086}
+.stats{display:flex;flex-wrap:wrap;gap:1px;margin-bottom:16px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.stat{flex:1 1 140px;background:#fff;border:0;padding:16px;cursor:pointer;text-align:left}
+.stat:hover{background:var(--soft)}
+.stat b{display:block;font-family:Fraunces,Georgia,serif;font-size:32px;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:14px}
+.stat.zero b{color:#a59da1}
 
 /* lists */
 .list{list-style:none;margin:0;padding:0}
-.list li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.list li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .list li:last-child{border-bottom:0}
 .list li:hover .nm{color:var(--wine)}
-.av{width:40px;height:40px;border-radius:50%;background:#efe3e8;color:var(--wine);display:grid;place-items:center;font-weight:700;flex:none;font-size:14px}
-.nm{font-weight:700}
-.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;background:#eee;color:#444}
+.av{width:40px;height:40px;border-radius:50%;background:#efe3e8;color:var(--wine);display:grid;place-items:center;font-weight:600;flex:none;font-size:14px}
+.nm{font-weight:600}
+.chip{display:inline-block;padding:2px 8px;border-radius:8px;font-size:13px;font-weight:600;white-space:nowrap;background:#eee;color:#444}
 .chip.Member{background:#f3e3ea;color:var(--wine)}.chip.Pending{background:#fff1d6;color:var(--warn)}
 .chip.Visitor,.chip.Regular{background:#e0eef5;color:#245a74}.chip.Inactive,.chip.Transferred,.chip.Deceased{background:#ececec;color:#555}
 .chip.Open,.chip.Ongoing{background:#fde4e8;color:var(--err)}.chip.Restored,.chip.Closed{background:#dff3ea;color:var(--ok)}
 
 /* table */
-.tools{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.tools{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
 @media(max-width:760px){.tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tools .q{grid-column:1/-1}}
-input[type=text],input[type=search],input[type=tel],input[type=email],input[type=date],input[type=password],select,textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:9px;background:#fff;min-height:44px}
+input[type=text],input[type=search],input[type=tel],input[type=email],input[type=date],input[type=password],select,textarea{width:100%;padding:8px 12px;border:1.5px solid var(--line);border-radius:9px;background:#fff;min-height:44px}
 textarea{min-height:84px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--wine2);box-shadow:0 0 0 3px rgba(140,44,79,.16)}
 .tbl{width:100%;border-collapse:collapse;font-size:15px}
-.tbl th{text-align:left;font-size:13px;color:var(--muted);font-weight:700;padding:8px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
-.tbl td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl th{text-align:left;font-size:13px;color:var(--muted);font-weight:600;padding:8px 8px;border-bottom:2px solid var(--line);white-space:nowrap}
+.tbl td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
 .tbl tbody tr{cursor:pointer}.tbl tbody tr:hover{background:#fbf6f8}
 .tbl .id{white-space:nowrap;color:var(--muted);font-size:14px}
-@media(max-width:700px){.tbl{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:left;width:7em;margin-inline-start:-7.5em;color:var(--muted);font-size:13px}}
+@media(max-width:700px){.tbl{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:left;width:7em;margin-inline-start:-7.5em;color:var(--muted);font-size:13px}}
 
 /* profile */
-.pro{display:grid;grid-template-columns:150px minmax(0,1fr);gap:22px;align-items:start}
+.pro{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:600px){.pro{grid-template-columns:minmax(0,1fr)}}
 .pic{width:150px;height:176px;border-radius:12px;background:#efe3e8;display:grid;place-items:center;color:var(--wine);font-family:Fraunces,Georgia,serif;font-size:44px;overflow:hidden}
 .pic img{width:100%;height:100%;object-fit:cover}
-.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 22px;margin:8px 0 0}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px 20px;margin:8px 0 0}
 .dl div{padding:8px 0;border-bottom:1px solid var(--line)}
 .dl dt{font-size:13px;color:var(--muted);font-weight:600}
 .dl dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
 .sect h3{color:var(--wine);margin-bottom:2px}
-.case{border:1.5px solid var(--line);border-radius:12px;padding:14px;margin-top:10px}
-.case .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
-.greet{border-top:4px solid #b07b18}
-.gmsg{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;background:#fffdf8}
-.gmsg p{white-space:pre-line;margin:6px 0 10px;font-size:16px}
-.lock{background:#fdf3f5;border:1.5px solid #f0c8d0;border-radius:10px;padding:10px 12px;font-size:14px;color:#6d2234}
+.case{border:1.5px solid var(--line);border-radius:12px;padding:12px;margin-top:8px}
+.case .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.gmsg{border:1.5px solid var(--line);border-radius:12px;padding:12px 12px;margin-top:8px;background:#fffdf8}
+.gmsg p{white-space:pre-line;margin:4px 0 8px;font-size:16px}
+.lock{background:#fdf3f5;border:1.5px solid #f0c8d0;border-radius:10px;padding:8px 12px;font-size:14px;color:#6d2234}
+
+.filetab{display:inline-block;font-variant-numeric:tabular-nums;font-weight:600;font-size:13px;letter-spacing:.04em;color:var(--wine);background:var(--soft);border:1px solid var(--line);border-bottom:2px solid var(--wine);border-radius:8px 8px 0 0;padding:4px 12px}
 
 /* forms */
 .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px 16px}
 .fg .wide{grid-column:1/-1}
 label.lb{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips label{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:999px;padding:7px 13px;min-height:42px;cursor:pointer;font-size:15px}
+.chips label{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:8px;padding:8px 12px;min-height:42px;cursor:pointer;font-size:15px}
 .chips input{width:18px;height:18px;accent-color:var(--wine)}
 .chips label:has(input:checked){border-color:var(--wine);background:#f8edf1}
-.check{display:flex;gap:10px;align-items:center;font-weight:600}
+.check{display:flex;gap:8px;align-items:center;font-weight:600}
 .check input{width:20px;height:20px;accent-color:var(--wine)}
-.savebar{position:sticky;bottom:0;background:rgba(247,242,244,.95);padding:12px 0;display:flex;gap:10px;justify-content:flex-end;border-top:1px solid var(--line)}
+.savebar{position:sticky;bottom:0;background:rgba(247,242,244,.95);padding:12px 0;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--line)}
 
 /* login */
 .login{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--wine)}
-.login .card{width:min(420px,100%);padding:30px}
-.login h1{color:var(--wine);margin:6px 0 4px}
+.login .card{width:min(420px,100%);padding:28px}
+.login h1{color:var(--wine);margin:4px 0 4px}
 
 /* modal + toast */
 .modal{position:fixed;inset:0;background:rgba(31,26,29,.5);display:grid;place-items:center;padding:16px;z-index:20}
 .modal .card{width:min(640px,100%);max-height:90vh;overflow:auto;margin:0}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;z-index:30;max-width:92vw;font-weight:600}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:10px;z-index:30;max-width:92vw;font-weight:600}
 .toast.err{background:var(--err)}
 .err{color:var(--err);font-weight:600}
 .spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(107,31,58,.2);border-top-color:var(--wine);border-radius:50%;animation:sp 0.8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 .empty{padding:28px;text-align:center;color:var(--muted)}
-code.link{display:block;background:var(--soft);border:1.5px solid var(--line);border-radius:9px;padding:10px 12px;overflow-wrap:anywhere;font-size:14px}
+code.link{display:block;background:var(--soft);border:1.5px solid var(--line);border-radius:9px;padding:8px 12px;overflow-wrap:anywhere;font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{.bar,.savebar,.noprint{display:none!important}body{background:#fff}.card{box-shadow:none}}
 </style>
@@ -338,7 +340,7 @@ function viewDashboard() {
   const bdays = S.members.filter(m => /^\d{4}-\d{2}-\d{2}$/.test(m.Birthdate || '') && Number(m.Birthdate.slice(5, 7)) === month && !['Deceased', 'Transferred'].includes(m.Status))
     .sort((a, b) => a.Birthdate.slice(8) < b.Birthdate.slice(8) ? -1 : 1);
   const caseCount = Object.values(S.openCases).reduce((a, b) => a + b, 0);
-  const tile = (cls, n, label, status) => '<button class="stat ' + cls + '" data-status="' + esc(status) + '"><b>' + n + '</b><span>' + esc(label) + '</span></button>';
+  const tile = (cls, n, label, status) => '<button class="stat ' + cls + (n ? '' : ' zero') + '" data-status="' + esc(status) + '"><b>' + n + '</b><span>' + esc(label) + '</span></button>';
   const li = (m, sub) => '<li data-id="' + esc(m.MemberID) + '"><div class="av">' + esc(initials(m)) + '</div><div style="flex:1"><div class="nm">' + esc(listName(m)) + '</div><div class="small muted">' + sub + '</div></div></li>';
 
   const annivs = S.members.filter(m => m.CivilStatus === 'Married' && /^\d{4}-\d{2}-\d{2}$/.test(m.WeddingDate || '') && Number(m.WeddingDate.slice(5, 7)) === month && !['Deceased', 'Transferred', 'Pending review'].includes(m.Status))
@@ -365,11 +367,11 @@ function viewDashboard() {
     tile('s2', cnt('Visitor'), 'Visitors', 'Visitor') + tile('s3', pending.length, 'Waiting for review', 'Pending review') +
     tile('s5', cnt('Inactive'), 'Inactive', 'Inactive') + (isAdmin() ? tile('s4', caseCount, 'Open disciplinary cases', '__cases') : '') + '</div>' +
     '<div class="grid">' +
-    '<section class="card"><h2>New forms to review</h2><p class="small muted" style="margin:4px 0 6px">Submitted through the membership form. Open one to check it and set the status.</p>' +
+    '<section class="card"><h2>New forms to review</h2><p class="small muted" style="margin:4px 0 4px">Submitted through the membership form. Open one to check it and set the status.</p>' +
     (pending.length ? '<ul class="list">' + pending.map(m => li(m, 'Sent ' + esc(niceDate(m.SubmittedAt)) + ' · ' + esc(m.MemberID))).join('') + '</ul>' : '<div class="empty">No new forms. All caught up.</div>') + '</section>' +
-    '<section class="card"><h2>Birthdays in ' + MONTHS[month - 1] + '</h2><p class="small muted" style="margin:4px 0 6px">For greetings and prayer.</p>' +
+    '<section class="card"><h2>Birthdays in ' + MONTHS[month - 1] + '</h2><p class="small muted" style="margin:4px 0 4px">For greetings and prayer.</p>' +
     (bdays.length ? '<ul class="list">' + bdays.map(m => li(m, esc(MONTHS[month - 1] + ' ' + Number(m.Birthdate.slice(8))) + ' · turns ' + (ageOf(m.Birthdate) + (new Date().getDate() >= Number(m.Birthdate.slice(8)) ? 0 : 1)))).join('') + '</ul>' : '<div class="empty">No birthdays this month.</div>') + '</section>' +
-    '<section class="card"><h2>Wedding anniversaries in ' + MONTHS[month - 1] + '</h2><p class="small muted" style="margin:4px 0 6px">Married members with a wedding date on file.</p>' +
+    '<section class="card"><h2>Wedding anniversaries in ' + MONTHS[month - 1] + '</h2><p class="small muted" style="margin:4px 0 4px">Married members with a wedding date on file.</p>' +
     (annivs.length ? '<ul class="list">' + annivs.map(m => li(m, esc(MONTHS[month - 1] + ' ' + Number(m.WeddingDate.slice(8))) + ' · ' + (yr - Number(m.WeddingDate.slice(0, 4))) + ' years' + (m.SpouseName ? ' · with ' + esc(m.SpouseName) : ''))).join('') + '</ul>' : '<div class="empty">No wedding anniversaries this month.</div>') + '</section>' +
     '</div>';
   $('main').querySelectorAll('[data-copy]').forEach(b => b.onclick = () => {
@@ -428,12 +430,12 @@ function sendToGroup(text, what) {
     call('markGreetingsSent', { what }).then(r => { S.greetingsSent = r; if (S.view === 'dashboard' && $('modal').classList.contains('hide')) viewDashboard(); }).catch(() => {});
   });
 }
-function formLink() { return BOOT.siteUrl ? BOOT.siteUrl + '/form' : (BOOT.appUrl ? BOOT.appUrl + '?page=form' : ''); }
+function formLink() { return BOOT.siteUrl ? BOOT.siteUrl + '/registration' : (BOOT.appUrl ? BOOT.appUrl + '?page=form' : ''); }
 function shareFormModal() {
   const link = formLink();
   modal('<h2>Share the membership form</h2><p>Send this link to members (Messenger, Viber, SMS, or a QR code on the bulletin). They do not need an account. New forms appear on your dashboard under <b>New forms to review</b>.</p>' +
     (link ? '<code class="link" id="flink">' + esc(link) + '</code>' : '<p class="err">The app link is not available yet. Deploy the app first (see the setup guide).</p>') +
-    '<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn sec" id="mClose">Close</button>' + (link ? '<a class="btn sec" href="' + esc(link) + '" target="_blank" rel="noopener">Open form</a><button class="btn pri" id="copyLink">Copy link</button>' : '') + '</div>');
+    '<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn sec" id="mClose">Close</button>' + (link ? '<a class="btn sec" href="' + esc(link) + '" target="_blank" rel="noopener">Open form</a><button class="btn pri" id="copyLink">Copy link</button>' : '') + '</div>');
   $('mClose').onclick = closeModal;
   if (link) $('copyLink').onclick = () => navigator.clipboard.writeText(link).then(() => toast('Link copied'), () => toast('Select the link and copy it manually.', true));
 }
@@ -444,7 +446,7 @@ function filtered() {
   return S.members.filter(m => {
     if (f.status && m.Status !== f.status) return false;
     if (f.ministry && !(m.Ministries || '').split(';').map(x => x.trim()).includes(f.ministry)) return false;
-    if (f.group && (m.SmallGroup || '') !== f.group) return false;
+    if (f.group && !(m.SmallGroup || '').split('; ').includes(f.group)) return false;
     if (f.cases && !S.openCases[m.MemberID]) return false;
     if (q) {
       const hay = [m.MemberID, m.FirstName, m.MiddleName, m.LastName, m.Nickname, m.Mobile, m.Email, m.City, m.SmallGroup].join(' ').toLowerCase();
@@ -454,7 +456,7 @@ function filtered() {
   }).sort((a, b) => listName(a).localeCompare(listName(b)));
 }
 function viewMembers() {
-  const groups = [...new Set(S.members.map(m => m.SmallGroup).filter(Boolean))].sort();
+  const groups = [...new Set(S.members.flatMap(m => (m.SmallGroup || '').split('; ')).filter(Boolean))].sort();
   const opt = (v, cur) => '<option' + (v === cur ? ' selected' : '') + ' value="' + esc(v) + '">' + esc(v) + '</option>';
   $('main').innerHTML =
     '<div class="head"><div><h1>Members</h1><div class="muted" id="count"></div></div><div class="row"><button class="btn sec" id="csv">Download this list (CSV)</button><button class="btn pri" id="add">+ Add member</button></div></div>' +
@@ -462,9 +464,9 @@ function viewMembers() {
     '<input class="q" type="search" id="q" placeholder="Search name, ID, mobile, city…" value="' + esc(S.filters.q) + '">' +
     '<select id="fs"><option value="">All statuses</option>' + BOOT.statuses.map(s => opt(s, S.filters.status)).join('') + '</select>' +
     '<select id="fm"><option value="">All ministries</option>' + BOOT.ministries.map(s => opt(s, S.filters.ministry)).join('') + '</select>' +
-    '<select id="fg"><option value="">All small groups</option>' + groups.map(s => opt(s, S.filters.group)).join('') + '</select>' +
+    '<select id="fg"><option value="">All generations</option>' + groups.map(s => opt(s, S.filters.group)).join('') + '</select>' +
     '</div>' + (S.filters.cases ? '<p class="lock">Showing members with open disciplinary cases. <a href="#" id="clrCases">Show all</a></p>' : '') +
-    '<div style="overflow-x:auto"><table class="tbl stack"><thead><tr><th>ID</th><th>Name</th><th>Status</th><th>Mobile</th><th>Small group</th><th>Ministries</th></tr></thead><tbody id="rows"></tbody></table></div></section>';
+    '<div style="overflow-x:auto"><table class="tbl stack"><thead><tr><th>ID</th><th>Name</th><th>Status</th><th>Mobile</th><th>Generations</th><th>Ministries</th></tr></thead><tbody id="rows"></tbody></table></div></section>';
 
   const draw = () => {
     const list = filtered();
@@ -472,8 +474,8 @@ function viewMembers() {
     $('rows').innerHTML = list.length ? list.map(m =>
       '<tr data-id="' + esc(m.MemberID) + '"><td class="id" data-l="ID">' + esc(m.MemberID) + '</td>' +
       '<td data-l="Name"><b>' + esc(listName(m)) + '</b>' + (isAdmin() && S.openCases[m.MemberID] ? ' <span class="chip Open">case</span>' : '') + '</td>' +
-      '<td data-l="Status">' + chip(m.Status) + '</td><td data-l="Mobile">' + esc(m.Mobile) + '</td>' +
-      '<td data-l="Small group">' + esc(m.SmallGroup) + '</td><td data-l="Ministries" class="small">' + esc(m.Ministries) + '</td></tr>').join('')
+      '<td data-l="Status">' + chip(m.Status) + '</td><td data-l="Mobile" style="white-space:nowrap">' + esc(m.Mobile) + '</td>' +
+      '<td data-l="Generations">' + esc(m.SmallGroup) + '</td><td data-l="Ministries" class="small">' + esc(m.Ministries) + '</td></tr>').join('')
       : '<tr><td colspan="6" class="empty">No records match. ' + (S.members.length ? 'Try clearing the search or filters.' : 'Add your first member or share the membership form.') + '</td></tr>';
   };
   draw();
@@ -505,22 +507,24 @@ function viewProfile(id) {
   }).join('');
 
   $('main').innerHTML =
-    '<div class="noprint" style="margin-bottom:10px"><a href="#members" id="back">← All members</a></div>' +
+    '<div class="noprint" style="margin-bottom:8px"><a href="#members" id="back">← All members</a></div>' +
     '<section class="card"><div class="pro"><div class="pic" id="pic">' + esc(initials(m)) + '</div><div>' +
-    '<div class="muted small">' + esc(m.MemberID) + ' · ' + esc(m.Source || '') + '</div>' +
-    '<h1 style="margin:4px 0 6px">' + esc(fullName(m)) + '</h1>' + (m.Nickname ? '<div class="muted">“' + esc(m.Nickname) + '”</div>' : '') +
-    '<div class="row" style="margin:10px 0">' + chip(m.Status) + (m.ConsentGiven === 'Yes' ? '<span class="chip Restored">Privacy consent ✓</span>' : '<span class="chip Pending">No consent on file</span>') + '</div>' +
+    '<div class="filetab">' + esc(m.MemberID) + '</div> <span class="muted small">' + esc(m.Source || '') + '</span>' +
+    '<h1 style="margin:4px 0 4px">' + esc(fullName(m)) + '</h1>' + (m.Nickname ? '<div class="muted">“' + esc(m.Nickname) + '”</div>' : '') +
+    '<div class="row" style="margin:8px 0">' + chip(m.Status) + (m.ConsentGiven === 'Yes' ? '<span class="chip Restored">Privacy consent ✓</span>' : '<span class="chip Pending">No consent on file</span>') + '</div>' +
     '<div class="small muted">Mobile: ' + esc(m.Mobile || '—') + ' · Email: ' + esc(m.Email || '—') + '</div>' +
     '<div class="small muted">Added ' + esc(niceDate(m.SubmittedAt)) + ' · Last updated ' + esc(niceDate(m.UpdatedAt)) + '</div>' +
-    '<div class="row noprint" style="margin-top:14px"><button class="btn pri" id="edit">Edit record</button><button class="btn sec" id="pdf">Export 201 PDF</button>' +
+    '<div class="row noprint" style="margin-top:12px"><button class="btn pri" id="edit">Edit record</button><button class="btn sec" id="pdf">Export 201 PDF</button><a class="btn sec hide" id="folder" target="_blank" rel="noopener">Open Drive folder</a>' +
     '<select id="quickStatus" aria-label="Change status" style="width:auto">' + BOOT.statuses.map(s => '<option' + (s === m.Status ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '</select>' +
     (isAdmin() ? '<button class="btn dan" id="del">Delete</button>' : '') + '</div>' +
     (m.Status === 'Pending review' ? '<p class="lock" style="margin-top:12px">This came from the membership form. Check the details, then change the status (for example to <b>Member</b> or <b>Visitor</b>) to accept it.</p>' : '') +
     '</div></div></section>' + secs +
-    (isAdmin() ? '<section class="card" id="discBox"><div class="head" style="margin-bottom:6px"><div><h2>Disciplinary notes and actions</h2><div class="small muted">Visible to Admins only. Not shown on staff screens or staff PDFs.</div></div><button class="btn pri noprint" id="addCase">+ Add case</button></div><div id="cases"><div class="empty"><span class="spin"></span></div></div></section>' : '') +
+    (isAdmin() ? '<section class="card" id="discBox"><div class="head" style="margin-bottom:4px"><div><h2>Disciplinary notes and actions</h2><div class="small muted">Visible to Admins only. Not shown on staff screens or staff PDFs.</div></div><button class="btn pri noprint" id="addCase">+ Add case</button></div><div id="cases"><div class="empty"><span class="spin"></span></div></div></section>' : '') +
     '<section class="card noprint"><h2>Record history</h2><div id="hist" class="small"><span class="spin"></span></div></section>';
 
   loadPhoto(m, $('pic'));
+  const link = $('folder');
+  call('memberFolder', { memberId: id }).then(url => { if (url) { link.href = url; link.classList.remove('hide'); } }).catch(() => {});
   $('back').onclick = e => { e.preventDefault(); go('members'); };
   $('edit').onclick = () => go('e-' + id);
   $('pdf').onclick = () => pdfModal(m);
@@ -534,7 +538,7 @@ function viewProfile(id) {
     } catch (err) { toast(err.message, true); e.target.value = m.Status; }
   };
   if ($('del')) $('del').onclick = async () => {
-    if (!(await confirmBox('Delete this record?', 'This permanently removes ' + fullName(m) + "'s 201 file, photo and disciplinary entries. Consider setting the status to Inactive or Transferred instead. Make a backup first if unsure.", 'Delete permanently', true))) return;
+    if (!(await confirmBox('Delete this record?', 'This permanently removes ' + fullName(m) + "'s 201 file, photo, Drive folder (with ID copies) and disciplinary entries. Consider setting the status to Inactive or Transferred instead. Make a backup first if unsure.", 'Delete permanently', true))) return;
     try { await call('deleteMember', { memberId: id }); S.members = S.members.filter(x => x.MemberID !== id); toast('Record deleted'); go('members'); }
     catch (err) { toast(err.message, true); }
   };
@@ -545,7 +549,7 @@ function viewProfile(id) {
 }
 
 function pdfModal(m) {
-  modal('<h2>Export 201 file as PDF</h2><p>Creates a printable 201 file for <b>' + esc(fullName(m)) + '</b>. A copy is also saved in Drive (Church 201 Files › 201 PDFs).</p>' +
+  modal('<h2>Export 201 file as PDF</h2><p>Creates a printable 201 file for <b>' + esc(fullName(m)) + '</b>. A copy is also saved in Drive: in the member\'s folder in GH 201 Files, or in Church 201 Files › 201 PDFs if it includes disciplinary records.</p>' +
     (isAdmin() ? '<label class="check"><input type="checkbox" id="incDisc"> Include disciplinary records</label><p class="small muted">Leave unticked when the copy is going to anyone other than the pastor or elders.</p>' : '') +
     '<p id="pdfOut" class="small"></p><div class="row" style="justify-content:flex-end"><button class="btn sec" id="pNo">Cancel</button><button class="btn pri" id="pGo">Create PDF</button></div>');
   $('pNo').onclick = closeModal;
@@ -634,25 +638,25 @@ function viewEdit(id) {
   const field = f => {
     const v = m[f.k] || '', fid = 'x_' + f.k;
     const lab = '<label class="lb" for="' + fid + '">' + esc(f.l) + (f.k === 'FirstName' || f.k === 'LastName' ? ' *' : '') + '</label>';
-    if (f.t === 'select') return '<div>' + lab + '<select id="' + fid + '"><option value="">—</option>' + f.opts.map(o => '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select></div>';
+    if (f.t === 'select') return '<div>' + lab + '<select id="' + fid + '"><option value="">—</option>' + (v && !f.opts.includes(v) ? f.opts.concat(v) : f.opts).map(o => '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select></div>';
     if (f.t === 'textarea') return '<div class="wide">' + lab + '<textarea id="' + fid + '">' + esc(v) + '</textarea></div>';
     if (f.t === 'multi') {
       const picked = v.split(';').map(x => x.trim()).filter(Boolean);
-      const all = BOOT.ministries.concat(picked.filter(p => !BOOT.ministries.includes(p)));
+      const base = f.opts || BOOT.ministries, all = base.concat(picked.filter(p => !base.includes(p)));
       return '<div class="wide"><span class="lb">' + esc(f.l) + '</span><div class="chips" id="' + fid + '">' + all.map(o => '<label><input type="checkbox" value="' + esc(o) + '"' + (picked.includes(o) ? ' checked' : '') + '> ' + esc(o) + '</label>').join('') + '</div></div>';
     }
     return '<div>' + lab + '<input type="' + f.t + '" id="' + fid + '" value="' + esc(v) + '"></div>';
   };
   $('main').innerHTML =
     '<div class="head"><div><h1>' + (id ? 'Edit ' + esc(fullName(m)) : 'Add a member') + '</h1><div class="muted">' + (id ? esc(m.MemberID) : 'A member ID is given when you save.') + '</div></div></div>' +
-    '<section class="card"><h3 style="color:var(--wine)">Status and photo</h3><div class="fg" style="margin-top:10px">' +
+    '<section class="card"><h3 style="color:var(--wine)">Status and photo</h3><div class="fg" style="margin-top:8px">' +
     '<div><label class="lb" for="x_Status">Status</label><select id="x_Status">' + BOOT.statuses.map(s => '<option' + (s === m.Status ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '</select></div>' +
     '<div><span class="lb">Photo</span><div class="row"><div class="pic" id="epic" style="width:70px;height:82px;font-size:22px">' + esc(id ? initials(m) : '+') + '</div>' +
     '<input type="file" id="ephoto" accept="image/*" class="hide"><button type="button" class="btn sec" id="ePick">Choose photo</button><button type="button" class="btn sec' + (m.PhotoId ? '' : ' hide') + '" id="eRm">Remove</button></div></div>' +
     (m.ConsentGiven === 'Yes' ? '<div><span class="lb">Data privacy consent</span><span class="chip Restored">On file · ' + esc(m.ConsentDate) + '</span></div>'
       : '<div><span class="lb">Data privacy consent</span><label class="check"><input type="checkbox" id="x_Consent"> Member signed a paper consent form</label></div>') +
     '</div></section>' +
-    BOOT.sections.map(sec => '<section class="card"><h3 style="color:var(--wine)">' + esc(sec.label) + '</h3><div class="fg" style="margin-top:10px">' + BOOT.fields.filter(f => f.s === sec.id).map(field).join('') + '</div></section>').join('') +
+    BOOT.sections.map(sec => '<section class="card"><h3 style="color:var(--wine)">' + esc(sec.label) + '</h3><div class="fg" style="margin-top:8px">' + BOOT.fields.filter(f => f.s === sec.id).map(field).join('') + '</div></section>').join('') +
     '<div class="savebar"><button class="btn sec" id="eCancel">Cancel</button><button class="btn pri" id="eSave">' + (id ? 'Save changes' : 'Add member') + '</button></div>';
 
   if (id) loadPhoto(m, $('epic'));
@@ -695,7 +699,7 @@ function viewBackup() {
     '<section class="card"><h2>Members list (CSV)</h2><p>A simple spreadsheet of all member details, without disciplinary records. Opens in Excel or Google Sheets.</p>' +
     '<button class="btn sec" id="csvAll">Download all members (CSV)</button></section>' +
     '<section class="card"><h2>Automatic weekly backup</h2><p>The Sheet owner can turn this on once: open the Google Sheet, then <b>Church 201 › 3. Turn on weekly automatic backup</b>. A copy is then saved every Monday.</p></section>' +
-    '<section class="card"><h2>201 file PDFs</h2><p>Open a member and choose <b>Export 201 PDF</b>. Each PDF is also saved to Drive › Church 201 Files › 201 PDFs.</p><button class="btn sec" id="toMembers">Go to members</button></section>' +
+    '<section class="card"><h2>201 file PDFs</h2><p>Open a member and choose <b>Export 201 PDF</b>. Each PDF is also saved in the member’s folder in GH 201 Files. PDFs with disciplinary records go to Church 201 Files › 201 PDFs.</p><button class="btn sec" id="toMembers">Go to members</button></section>' +
     '</div>';
   $('bk').onclick = async () => {
     const btn = $('bk');
@@ -717,14 +721,14 @@ function viewSettings() {
   const link = formLink();
   $('main').innerHTML =
     '<div class="head"><div><h1>Settings</h1></div></div><div class="grid">' +
-    '<section class="card"><h2>Membership form link</h2><p>Share this with members. No account needed.</p>' + (link ? '<code class="link">' + esc(link) + '</code><div class="row" style="margin-top:10px"><button class="btn pri" id="sCopy">Copy link</button><a class="btn sec" href="' + esc(link) + '" target="_blank" rel="noopener">Open form</a></div>' : '<p class="err">Deploy the app first to get the link.</p>') + '</section>' +
+    '<section class="card"><h2>Membership form link</h2><p>Share this with members. No account needed.</p>' + (link ? '<code class="link">' + esc(link) + '</code><div class="row" style="margin-top:8px"><button class="btn pri" id="sCopy">Copy link</button><a class="btn sec" href="' + esc(link) + '" target="_blank" rel="noopener">Open form</a></div>' : '<p class="err">Deploy the app first to get the link.</p>') + '</section>' +
     (isAdmin() ? '<section class="card"><h2>Church details</h2><div class="fg">' +
       '<div class="wide"><label class="lb" for="sName">Church name</label><input type="text" id="sName" value="' + esc(S.settings.ChurchName) + '"></div>' +
       '<div class="wide"><label class="lb" for="sMail">Email me when a new form comes in</label><input type="email" id="sMail" value="' + esc(S.settings.NotifyEmail) + '" placeholder="Leave empty to turn off"></div>' +
       '<div class="wide"><label class="lb" for="sMin">Ministries (one per line)</label><textarea id="sMin" style="min-height:170px">' + esc(BOOT.ministries.join('\n')) + '</textarea></div>' +
       '</div><button class="btn pri" id="sSave" style="margin-top:12px">Save settings</button></section>' : '') +
     (isAdmin() ? '<section class="card" id="greetBox"><h2>Birthday &amp; anniversary greetings</h2><div id="greetBody"><span class="spin"></span></div></section>' : '') +
-    (isAdmin() ? '<section class="card"><h2>Logins</h2><p class="small muted">Admin: sees everything, including disciplinary records. Staff: manages member records only.</p><div id="users"><span class="spin"></span></div><button class="btn sec" id="uAdd" style="margin-top:10px">+ Add a login</button></section>' : '') +
+    (isAdmin() ? '<section class="card"><h2>Logins</h2><p class="small muted">Admin: sees everything, including disciplinary records. Staff: manages member records only.</p><div id="users"><span class="spin"></span></div><button class="btn sec" id="uAdd" style="margin-top:8px">+ Add a login</button></section>' : '') +
     '<section class="card"><h2>Change my password</h2><div class="fg">' +
     '<div class="wide"><label class="lb" for="pCur">Current password</label><input type="password" id="pCur" autocomplete="current-password"></div>' +
     '<div class="wide"><label class="lb" for="pNew">New password (8+ characters)</label><input type="password" id="pNew" autocomplete="new-password"></div>' +
@@ -759,7 +763,7 @@ async function loadGreetSettings() {
     const st = g.settings;
     box.innerHTML =
       '<p class="small muted" style="margin-top:4px">Every morning between 7 and 8 AM, the greetings for that day are emailed to you, ready to paste into the Messenger group. Mondays also list the week ahead. The dashboard shows them too, with Copy buttons.</p>' +
-      '<label class="check" style="margin:6px 0 12px"><input type="checkbox" id="gOn"' + (st.GreetingsOn ? ' checked' : '') + '> Send the daily greetings email</label>' +
+      '<label class="check" style="margin:4px 0 12px"><input type="checkbox" id="gOn"' + (st.GreetingsOn ? ' checked' : '') + '> Send the daily greetings email</label>' +
       '<div class="fg">' +
       '<div class="wide"><label class="lb" for="gLink">Messenger group chat link</label><input type="text" id="gLink" inputmode="url" value="' + esc(st.MessengerLink || '') + '" placeholder="https://www.messenger.com/t/1234567890">' +
       '<div class="small muted">On a computer, open the group chat at messenger.com and copy the address from the browser bar. The <b>Send to group chat</b> button opens this chat.</div></div>' +
@@ -768,7 +772,7 @@ async function loadGreetSettings() {
       '<div class="wide"><label class="lb" for="gB">Birthday message</label><textarea id="gB">' + esc(st.BirthdayTemplate) + '</textarea><div class="small muted">{name} = full name with Bro./Sis. · {first} = first name only</div></div>' +
       '<div class="wide"><label class="lb" for="gA">Wedding anniversary message</label><textarea id="gA">' + esc(st.AnniversaryTemplate) + '</textarea><div class="small muted">{couple} = both names · {years} = e.g. 10th</div></div>' +
       '</div><div class="row" style="margin-top:12px"><button class="btn pri" id="gSave">Save greetings</button><button class="btn sec" id="gTest">Email me a test now</button></div>' +
-      '<h3 style="margin:20px 0 6px;color:var(--wine)">Next 30 days</h3>' +
+      '<h3 style="margin:20px 0 4px;color:var(--wine)">Next 30 days</h3>' +
       (g.upcoming.length ? '<ul class="list">' + g.upcoming.map(d => '<li style="cursor:default;align-items:flex-start"><div class="av" style="font-size:12px;line-height:1.1;text-align:center">' + esc(MONTHS[Number(d.date.slice(5, 7)) - 1]) + '<br>' + Number(d.date.slice(8)) + '</div><div>' +
         d.items.map(x => '<div><b>' + esc(x.who) + '</b> <span class="small muted">· ' + esc(x.type) + ' · ' + esc(x.detail) + '</span></div>').join('') + '</div></li>').join('') + '</ul>'
         : '<p class="muted">No birthdays or wedding anniversaries in the next 30 days.</p>');

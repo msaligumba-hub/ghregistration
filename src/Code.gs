@@ -24,6 +24,7 @@ const DEFAULT_MINISTRIES = ['Worship & Music', 'Ushering & Hospitality', "Childr
 
 const SECTIONS = [
   { id: 'personal', label: 'Personal information' },
+  { id: 'ids', label: 'Identification' },
   { id: 'emergency', label: 'Emergency contact' },
   { id: 'family', label: 'Family' },
   { id: 'church', label: 'Church life' },
@@ -33,7 +34,14 @@ const SECTIONS = [
 
 // k = column key, l = label, s = section, t = input type,
 // form = shown on the public membership form, req = required there
+// Shared Drive folder "GH 201 Files": one folder per member
+const MEMBER_FOLDERS_ID = '1fdM55IyHLiT1edMbNEVeaTV01QquUxs-';
+const ID_TYPES = ['QC ID', 'Senior Citizen ID', "Barangay precinct (voter's certificate)", 'Philippine National ID', "Driver's License", 'Passport', 'UMID', 'SSS', 'PhilHealth', 'TIN', 'Other government ID'];
+const MAX_IDS = 5;
+
 const FIELDS = [
+  { k: 'GovIDs', l: 'Government IDs (one per line: type, number)', s: 'ids', t: 'textarea', ids: ID_TYPES, max: MAX_IDS, form: true },
+  { k: 'PrecinctNo', l: 'Barangay precinct number', s: 'ids', t: 'text', form: true },
   { k: 'LastName', l: 'Last name', s: 'personal', t: 'text', form: true, req: true },
   { k: 'FirstName', l: 'First name', s: 'personal', t: 'text', form: true, req: true },
   { k: 'MiddleName', l: 'Middle name', s: 'personal', t: 'text', form: true },
@@ -41,11 +49,11 @@ const FIELDS = [
   { k: 'Nickname', l: 'Nickname', s: 'personal', t: 'text', form: true },
   { k: 'Birthdate', l: 'Birthdate', s: 'personal', t: 'date', form: true, req: true },
   { k: 'Gender', l: 'Gender', s: 'personal', t: 'select', opts: ['Male', 'Female'], form: true, req: true },
-  { k: 'CivilStatus', l: 'Civil status', s: 'personal', t: 'select', opts: ['Single', 'Married', 'Widowed', 'Separated', 'Annulled'], form: true, req: true },
+  { k: 'CivilStatus', l: 'Civil status', s: 'personal', t: 'select', opts: ['Single', 'Married', 'Widowed', 'Solo Parent'], form: true, req: true },
   { k: 'Address', l: 'Home address (house no., street, barangay)', s: 'personal', t: 'textarea', form: true, req: true },
   { k: 'City', l: 'City / municipality', s: 'personal', t: 'text', form: true, req: true },
   { k: 'Mobile', l: 'Mobile number', s: 'personal', t: 'tel', form: true, req: true },
-  { k: 'Email', l: 'Email', s: 'personal', t: 'email', form: true },
+  { k: 'Email', l: 'Email', s: 'personal', t: 'email', form: true, req: true },
   { k: 'Occupation', l: 'Occupation', s: 'personal', t: 'text', form: true },
   { k: 'Employer', l: 'Employer / school', s: 'personal', t: 'text', form: true },
 
@@ -55,7 +63,7 @@ const FIELDS = [
 
   { k: 'SpouseName', l: 'Spouse name', s: 'family', t: 'text', form: true },
   { k: 'WeddingDate', l: 'Wedding date', s: 'family', t: 'date', form: true },
-  { k: 'Children', l: 'Children (one per line: name, birthdate)', s: 'family', t: 'textarea', form: true },
+  { k: 'Children', l: 'Family members (one per line: name, relationship, birthday)', s: 'family', t: 'textarea', rows: ['Father', 'Mother', 'Brother', 'Sister', 'Son', 'Daughter'], form: true },
 
   { k: 'FirstAttended', l: 'First attended our church', s: 'church', t: 'date', form: true },
   { k: 'SalvationDate', l: 'Date received Christ (if known)', s: 'church', t: 'date', form: true },
@@ -64,7 +72,7 @@ const FIELDS = [
   { k: 'BaptismPlace', l: 'Baptism place / church', s: 'church', t: 'text', form: true },
   { k: 'BaptizedBy', l: 'Baptism officiated by', s: 'church', t: 'text', form: true },
   { k: 'PreviousChurch', l: 'Previous church (if transferring)', s: 'church', t: 'text', form: true },
-  { k: 'SmallGroup', l: 'Small group / cell group', s: 'church', t: 'text', form: true },
+  { k: 'SmallGroup', l: 'Generations (Check all that apply:)', s: 'church', t: 'multi', opts: ['DadBros', 'Momshies', 'ASG', 'FGEN', 'BGEN', 'DGEN'], form: true },
   { k: 'GroupLeader', l: 'Group leader', s: 'church', t: 'text', form: true },
   { k: 'MembershipDate', l: 'Membership date', s: 'church', t: 'date' },
   { k: 'MembershipClass', l: 'Membership class', s: 'church', t: 'select', opts: ['Completed', 'Not yet'] },
@@ -193,7 +201,7 @@ function createLoginFromMenu() {
 
 function showLinks() {
   const site = siteUrl_();
-  SpreadsheetApp.getUi().alert('201 app (staff login):\n' + site + '\n\nMembership form (share with members):\n' + site + '/form');
+  SpreadsheetApp.getUi().alert('201 app (staff login):\n' + site + '\n\nMembership form (share with members):\n' + site + '/registration');
 }
 
 /* ------------------------------------------------------------------ */
@@ -245,9 +253,9 @@ function doGet(e) {
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
-// JSON API for the website. Only these three functions can be called from outside;
+// JSON API for the website. Only these four functions can be called from outside;
 // login and api() do their own password and session checks.
-const PUBLIC_FUNCTIONS = { submitMembership: submitMembership, login: login, api: api };
+const PUBLIC_FUNCTIONS = { scanId: scanId, submitMembership: submitMembership, login: login, api: api };
 
 function doPost(e) {
   let req;
@@ -299,37 +307,129 @@ function submitMembership(data) {
       rec[f.k] = v;
     });
 
-    const lock = LockService.getScriptLock();
-    lock.waitLock(20000);
-    try {
+    // check every picture before anything is saved
+    if (data._photo) parseImage_(data._photo);
+    const ids = (Array.isArray(data._ids) ? data._ids.slice(0, MAX_IDS) : []).map(function (x) {
+      return { type: ID_TYPES.indexOf(x && x.type) >= 0 ? x.type : 'Other government ID', image: parseImage_(x && x.photo) };
+    });
+
+    withLock_(function () {
+      addMissingColumns_(sheet_(SHEET.members), MEMBER_COLS);
       rec.MemberID = nextMemberId_();
-      rec.Status = 'Pending review';
-      rec.Source = 'Online form';
-      rec.SubmittedAt = now_();
-      rec.UpdatedAt = rec.SubmittedAt;
-      rec.ConsentGiven = 'Yes';
-      rec.ConsentDate = rec.SubmittedAt;
-      if (data._photo) rec.PhotoId = savePhoto_(rec.MemberID, data._photo);
-      appendObj_(SHEET.members, MEMBER_COLS, rec);
-    } finally {
-      lock.releaseLock();
+    });
+    rec.Status = 'Pending review';
+    rec.Source = 'Online form';
+    rec.SubmittedAt = now_();
+    rec.UpdatedAt = rec.SubmittedAt;
+    rec.ConsentGiven = 'Yes';
+    rec.ConsentDate = rec.SubmittedAt;
+
+    // Drive work stays outside the lock. A Drive problem must not lose the form.
+    let folder = null, uploadError = '';
+    try {
+      folder = memberFolder_(rec);
+      if (data._photo) rec.PhotoId = savePhoto_(rec, data._photo, '', folder);
+      const seen = {};
+      ids.forEach(function (x) {
+        seen[x.type] = (seen[x.type] || 0) + 1;
+        const n = seen[x.type] > 1 ? ' (' + seen[x.type] + ')' : '';
+        folder.createFile(x.image.blob.setName(x.type + n + '.' + x.image.ext));
+      });
+    } catch (e) {
+      uploadError = e.message;
     }
+
+    withLock_(function () { appendObj_(SHEET.members, MEMBER_COLS, rec); });
+
+    if (folder) {
+      try {
+        folder.createFile(memberPdf_(rec, [], false, data._photo || '', { u: 'membership form' }));
+      } catch (e) {
+        uploadError = uploadError || e.message;
+      }
+    }
+    if (uploadError) logAction_('(membership form)', 'Upload to Drive failed', rec.MemberID, uploadError);
     logAction_('(membership form)', 'Form submitted', rec.MemberID, rec.FirstName + ' ' + rec.LastName);
-    notifyNewSubmission_(rec);
-    return { ok: true, id: rec.MemberID };
+    notifyNewSubmission_(rec, uploadError);
+    return { ok: true, id: rec.MemberID, uploadFailed: !!uploadError };
   } catch (err) {
     return { ok: false, error: err.message };
   }
 }
 
-function notifyNewSubmission_(rec) {
+function withLock_(fn) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+
+// A sheet set up before a field was added has no column for it, and the value would be dropped.
+function addMissingColumns_(sh, wanted) {
+  const have = headers_(sh);
+  const missing = wanted.filter(function (c) { return have.indexOf(c) < 0; });
+  if (!missing.length) return;
+  if (sh.getMaxColumns() < have.length + missing.length) sh.insertColumnsAfter(sh.getMaxColumns(), have.length + missing.length - sh.getMaxColumns());
+  sh.getRange(1, have.length + 1, sh.getMaxRows(), missing.length).setNumberFormat('@');
+  sh.getRange(1, have.length + 1, 1, missing.length).setValues([missing]).setFontWeight('bold').setBackground('#efe7ea');
+}
+
+function memberFolder_(rec) {
+  const root = DriveApp.getFolderById(getSetting_('MemberFoldersId') || MEMBER_FOLDERS_ID);
+  const found = root.searchFolders('title contains "' + rec.MemberID + '"');
+  return found.hasNext() ? found.next() : root.createFolder(rec.MemberID + ' - ' + rec.LastName + ', ' + rec.FirstName);
+}
+
+// Reads the ID number from a photo. Public, so it has its own limit.
+function scanId(dataUrl, type) {
+  try {
+    const cache = CacheService.getScriptCache();
+    const burst = Number(cache.get('scan_burst') || 0);
+    if (burst > 40) throw new Error('busy');
+    cache.put('scan_burst', String(burst + 1), 300);
+
+    const doc = Drive.Files.create({ name: 'id-scan (temporary)', mimeType: 'application/vnd.google-apps.document' },
+      parseImage_(dataUrl).blob, { ocrLanguage: 'en' });
+    try {
+      const resp = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + doc.id + '/export?mimeType=text/plain',
+        { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } });
+      return { ok: true, number: extractIdNumber_(resp.getContentText(), type) };
+    } finally {
+      Drive.Files.remove(doc.id);
+    }
+  } catch (err) {
+    console.error('scanId: ' + err.message);
+    return { ok: false };
+  }
+}
+
+// Returns '' when unsure. The member checks the result either way.
+function extractIdNumber_(text, type) {
+  const t = String(text || '').toUpperCase();
+  const known = {
+    'Philippine National ID': /\b\d{4}-\d{4}-\d{4}-\d{4}\b/,
+    "Driver's License": /\b[A-Z]\d{2}-\d{2}-\d{6}\b/,
+    'Passport': /\b(?:[A-Z]\d{7}[A-Z]|[A-Z]{2}\d{7})\b/,
+    'UMID': /\b\d{4}-\d{7}-\d\b/,
+    'SSS': /\b\d{2}-\d{7}-\d\b/,
+    'PhilHealth': /\b\d{2}-\d{9}-\d\b/,
+    'TIN': /\b\d{3}-\d{3}-\d{3}(?:-\d{3,5})?\b/,
+    "Barangay precinct (voter's certificate)": /\b\d{4}[A-Z]\b/
+  };
+  if (known[type]) return (t.match(known[type]) || [''])[0];
+  const found = (t.match(/\b\d[\d-]{4,}\d\b/g) || []).filter(function (x) {
+    return !/^(\d{4}-\d{2}-\d{2}|\d{2}-\d{2}-\d{4})$/.test(x);
+  });
+  return found.sort(function (a, b) { return b.length - a.length; })[0] || '';
+}
+
+function notifyNewSubmission_(rec, uploadError) {
   const to = getSetting_('NotifyEmail');
   if (!to) return;
   try {
     const url = siteUrl_();
     MailApp.sendEmail(to, 'New membership form: ' + rec.FirstName + ' ' + rec.LastName,
       'A new membership form was submitted.\n\nName: ' + rec.FirstName + ' ' + rec.LastName +
-      '\nReference: ' + rec.MemberID + '\n\nReview it in the 201 app: ' + url);
+      '\nReference: ' + rec.MemberID + (uploadError ? '\n\nWARNING: photos or files did not upload to Drive: ' + uploadError : '') + '\n\nReview it in the 201 app: ' + url);
   } catch (e) { /* email is optional */ }
 }
 
@@ -366,6 +466,7 @@ const API = {
   saveMember: { run: apiSaveMember_ },
   deleteMember: { run: apiDeleteMember_, admin: true },
   getPhoto: { run: apiGetPhoto_ },
+  memberFolder: { run: apiMemberFolder_ },
   listCases: { run: apiListCases_, admin: true },
   saveCase: { run: apiSaveCase_, admin: true },
   deleteCase: { run: apiDeleteCase_, admin: true },
@@ -446,6 +547,7 @@ function apiSaveMember_(p, s) {
   lock.waitLock(20000);
   try {
     const sh = sheet_(SHEET.members);
+    addMissingColumns_(sh, MEMBER_COLS);
     const cols = headers_(sh);
     let row = m.MemberID ? findRow_(sh, cols, 'MemberID', m.MemberID) : 0;
     const before = row ? rowObj_(sh, cols, row) : {};
@@ -470,7 +572,7 @@ function apiSaveMember_(p, s) {
       rec.Status = rec.Status || 'Member';
     }
     if (p.photo) {
-      rec.PhotoId = savePhoto_(rec.MemberID, p.photo, before.PhotoId);
+      rec.PhotoId = savePhoto_(rec, p.photo, before.PhotoId);
     } else if (p.removePhoto && before.PhotoId) {
       trashFile_(before.PhotoId);
       rec.PhotoId = '';
@@ -504,6 +606,11 @@ function apiDeleteMember_(p, s) {
     if (!row) throw new Error('Member not found.');
     const m = rowObj_(sh, cols, row);
     if (m.PhotoId) trashFile_(m.PhotoId);
+    try {
+      memberFolder_(m).setTrashed(true); // ID copies must not outlive the record
+    } catch (e) {
+      logAction_(s.u, 'Member folder not removed', p.memberId, e.message);
+    }
     sh.deleteRow(row);
 
     const dsh = sheet_(SHEET.discipline);
@@ -581,22 +688,35 @@ function apiDeleteCase_(p, s) {
   return true;
 }
 
+// Looks only: opening a profile must not create folders.
+function apiMemberFolder_(p) {
+  if (!/^CM-\d{4}-\d{4,}$/.test(String(p.memberId))) return '';
+  const found = DriveApp.getFolderById(getSetting_('MemberFoldersId') || MEMBER_FOLDERS_ID)
+    .searchFolders('title contains "' + p.memberId + '"');
+  return found.hasNext() ? found.next().getUrl() : '';
+}
+
 function apiExportPdf_(p, s) {
   const m = readTable_(SHEET.members).filter(function (x) { return x.MemberID === p.memberId; })[0];
   if (!m) throw new Error('Member not found.');
   const includeCases = !!p.includeDiscipline && s.r === 'Admin';
   const cases = includeCases ? apiListCases_({ memberId: m.MemberID }) : [];
   const photo = m.PhotoId ? apiGetPhoto_({ id: m.PhotoId }) : '';
-  const html = pdfHtml_(m, cases, includeCases, photo, s);
-  const name = '201 - ' + m.LastName + ', ' + m.FirstName + ' (' + m.MemberID + ').pdf';
-  const pdf = Utilities.newBlob(html, 'text/html', 'file.html').getAs('application/pdf').setName(name);
+  const pdf = memberPdf_(m, cases, includeCases, photo, s);
+  const name = pdf.getName();
   let url = '';
   try {
-    const folder = DriveApp.getFolderById(getSetting_('PdfFolderId'));
+    // disciplinary records stay out of the shared member folders
+    const folder = includeCases ? DriveApp.getFolderById(getSetting_('PdfFolderId')) : memberFolder_(m);
     url = folder.createFile(pdf).getUrl();
   } catch (e) { /* still return the file */ }
   logAction_(s.u, 'Exported 201 PDF', m.MemberID, includeCases ? 'With disciplinary records' : 'Without disciplinary records');
   return { name: name, base64: Utilities.base64Encode(pdf.getBytes()), url: url };
+}
+
+function memberPdf_(m, cases, includeCases, photo, s) {
+  return Utilities.newBlob(pdfHtml_(m, cases, includeCases, photo, s), 'text/html', 'file.html')
+    .getAs('application/pdf').setName('201 - ' + m.LastName + ', ' + m.FirstName + ' (' + m.MemberID + ').pdf');
 }
 
 function pdfHtml_(m, cases, includeCases, photo, s) {
@@ -1108,13 +1228,17 @@ function nextMemberId_() {
   return 'CM-' + new Date().getFullYear() + '-' + ('0000' + n).slice(-4);
 }
 
-function savePhoto_(memberId, dataUrl, oldId) {
+function parseImage_(dataUrl) {
   const m = /^data:(image\/(jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl));
   if (!m) throw new Error('The photo could not be read. Please try a different picture.');
   if (m[3].length > 2800000) throw new Error('The photo is too large.');
   const ext = m[2] === 'jpeg' ? 'jpg' : m[2];
-  const blob = Utilities.newBlob(Utilities.base64Decode(m[3]), m[1], memberId + '.' + ext);
-  const file = DriveApp.getFolderById(getSetting_('PhotoFolderId')).createFile(blob);
+  return { ext: ext, blob: Utilities.newBlob(Utilities.base64Decode(m[3]), m[1], 'image.' + ext) };
+}
+
+function savePhoto_(rec, dataUrl, oldId, folder) {
+  const image = parseImage_(dataUrl);
+  const file = (folder || memberFolder_(rec)).createFile(image.blob.setName('Profile photo.' + image.ext));
   if (oldId) trashFile_(oldId);
   return file.getId();
 }

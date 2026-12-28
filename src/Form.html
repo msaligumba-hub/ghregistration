@@ -5,46 +5,55 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--wine:#6b1f3a;--wine2:#8c2c4f;--ink:#1f1a1d;--muted:#655b60;--line:#e3d9dd;--soft:#f7f2f4;--bg:#fff;--ok:#0f6b50;--err:#a3192f}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--soft);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif}
 h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.1;margin:0}
-.hero{background:var(--wine);color:#fff;padding:36px max(5vw,18px) 64px}
+.hero{background:var(--wine);color:#fff;padding:24px max(5vw,16px)}
+.hero>*{max-width:652px;margin-left:auto;margin-right:auto}
 .hero .ch{font-size:15px;opacity:.85;font-weight:600}
-.hero h1{font-size:clamp(30px,6vw,44px);margin-top:6px}
-.hero p{max-width:560px;margin:12px 0 0;opacity:.92}
-.wrap{max-width:680px;margin:-40px auto 40px;padding:0 14px}
-.card{background:var(--bg);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(107,31,58,.08);padding:22px clamp(16px,4vw,32px);margin-bottom:14px}
+.hero h1{font-size:clamp(30px,6vw,44px);margin-top:4px}
+.hero p{margin-top:8px;margin-bottom:0;opacity:.92}
+.wrap{max-width:680px;margin:0 auto 40px;padding:0 16px}
+.toc{position:sticky;top:0;z-index:5;background:var(--soft);border-bottom:1px solid var(--line);display:flex;gap:4px;flex-wrap:wrap;margin-bottom:16px;padding:8px 0}
+@media(max-width:560px){.toc{position:static}}
+.toc a{flex:none;color:var(--wine);text-decoration:none;font-weight:500;font-size:14px;padding:8px 12px;border-radius:8px}
+.toc a:hover{background:#fff}
+.card{background:var(--bg);border-radius:12px;border:1px solid var(--line);scroll-margin-top:64px;padding:20px clamp(16px,4vw,32px);margin-bottom:12px}
 .card h2{font-size:21px;color:var(--wine);margin-bottom:4px}
 .card .sub{color:var(--muted);font-size:14px;margin-bottom:12px}
-.f{margin-top:14px}
-label.lb{display:block;font-weight:600;font-size:15px;margin-bottom:5px}
+.f{margin-top:12px}
+label.lb{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
 .req{color:var(--err)}
-input[type=text],input[type=tel],input[type=email],input[type=date],select,textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);min-height:46px}
+input[type=text],input[type=tel],input[type=email],input[type=date],select,textarea{width:100%;font:inherit;font-size:16px;padding:12px 12px;border:1.5px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);min-height:46px}
 textarea{min-height:88px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--wine2);box-shadow:0 0 0 3px rgba(140,44,79,.18)}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
 @media(max-width:560px){.two{grid-template-columns:minmax(0,1fr)}}
+.note{background:#f8edf1;color:var(--wine);border-radius:9px;padding:8px 12px;font-weight:600;font-size:15px}
+.idrow{border:1.5px solid var(--line);border-radius:10px;padding:0 12px 12px;margin-top:12px}
+.idrow input[type=file]{display:block;font:inherit;margin-top:4px}
+.fam .two{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips label{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;font-size:15px}
+.chips label{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:8px;padding:8px 12px;min-height:44px;cursor:pointer;font-size:15px}
 .chips input{width:18px;height:18px;accent-color:var(--wine)}
 .chips label:has(input:checked){border-color:var(--wine);background:#f8edf1}
 .photo{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .ph{width:96px;height:112px;border-radius:10px;background:var(--soft);border:1.5px dashed var(--line);display:grid;place-items:center;color:var(--muted);font-size:13px;overflow:hidden}
 .ph img{width:100%;height:100%;object-fit:cover}
-.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 20px;min-height:46px;cursor:pointer}
+.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px 20px;min-height:46px;cursor:pointer}
 .btn.pri{background:var(--wine);color:#fff;width:100%;font-size:17px}
 .btn.pri:disabled{opacity:.6;cursor:wait}
 .btn.sec{background:var(--soft);color:var(--wine);border:1.5px solid var(--line)}
-.consent{background:#fbf7f8;border:1.5px solid var(--line);border-radius:10px;padding:14px;font-size:14.5px;color:#3d3438}
-.consent label{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-weight:600;color:var(--ink);font-size:15px}
+.consent{background:#fbf7f8;border:1.5px solid var(--line);border-radius:10px;padding:12px;font-size:14.5px;color:#3d3438}
+.consent label{display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-weight:600;color:var(--ink);font-size:15px}
 .consent input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--wine)}
-.msg{border-radius:10px;padding:12px 14px;margin:12px 0;font-weight:600}
+.msg{border-radius:10px;padding:12px 12px;margin:12px 0;font-weight:600}
 .msg.err{background:#fdecef;color:var(--err)}
 .done{text-align:center;padding:40px 20px}
-.done .ref{font-family:Fraunces,Georgia,serif;font-size:30px;color:var(--wine);margin:10px 0}
+.done .ref{font-family:Fraunces,Georgia,serif;font-size:30px;color:var(--wine);margin:8px 0}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .hide{display:none}
 .small{font-size:13px;color:var(--muted)}
@@ -56,11 +65,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--wine2);b
 <header class="hero">
   <div class="ch" id="church">Our Church</div>
   <h1>Membership Form</h1>
-  <p>Welcome! Please fill in this form so we can know you better and care for you well. It takes about 5 minutes. Fields marked <span style="color:#ffc2cf">*</span> are required.</p>
+  <p>Please fill in this form so we can know you better and care for you well. It takes about 5 minutes. Fields marked <span style="color:#ffc2cf">*</span> are required.</p>
 </header>
 
 <main class="wrap">
   <form id="form" novalidate>
+    <nav class="toc" id="toc" aria-label="Form sections"></nav>
     <div id="sections"></div>
 
     <section class="card">
@@ -90,7 +100,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--wine2);b
   </form>
 
   <section class="card done hide" id="done">
-    <h2>Thank you!</h2>
+    <h2>Thank you</h2>
     <p>Your membership form has been received. Our church office will review it and reach out to you.</p>
     <div class="small">Your reference number</div>
     <div class="ref" id="ref"></div>
@@ -108,18 +118,19 @@ const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp
 const $ = id => document.getElementById(id);
 
 $('church').textContent = BOOT.church;
-$('consentText').textContent = 'By submitting this form, I allow ' + BOOT.church + ' to collect and keep my personal information.';
+$('consentText').textContent = 'By submitting this form, I allow ' + BOOT.church + ' to collect and keep my personal information, including copies of any government IDs I upload.';
 
 // Fields only shown when another answer fits
 const SHOW_IF = {
   BaptismDate: d => d.Baptized === 'Yes',
   BaptismPlace: d => d.Baptized === 'Yes',
   BaptizedBy: d => d.Baptized === 'Yes',
-  SpouseName: d => ['Married', 'Widowed', 'Separated', 'Annulled'].includes(d.CivilStatus),
-  WeddingDate: d => ['Married', 'Widowed', 'Separated', 'Annulled'].includes(d.CivilStatus)
+  SpouseName: d => ['Married', 'Widowed'].includes(d.CivilStatus),
+  WeddingDate: d => ['Married', 'Widowed'].includes(d.CivilStatus)
 };
 const SUBS = {
   personal: 'Tell us about yourself.',
+  ids: 'Optional.',
   emergency: 'Who should we call in case of an emergency?',
   family: 'Optional. Helps us care for your whole family.',
   church: 'Your journey with us so far.',
@@ -132,6 +143,17 @@ function fieldHtml(f) {
   const lab = '<label class="lb" for="' + id + '">' + esc(f.l) + (f.req ? ' <span class="req">*</span>' : '') + '</label>';
   const r = f.req ? ' required' : '';
   let input;
+  if (f.ids) {
+    // the hidden textarea holds the saved text, one "type, number" per line
+    return '<div class="f" data-k="' + f.k + '"><div class="note">Please upload your QC ID, Senior ID, Barangay Precinct Number and other Government IDs.</div>' +
+      '<textarea id="' + id + '" class="hide"></textarea><div class="idlist"></div>' +
+      '<button type="button" class="btn sec addid" style="margin-top:12px">+ Add another ID</button></div>';
+  }
+  if (f.rows) {
+    // the hidden textarea holds the saved text, one "name, relationship, birthday" per line
+    return '<div class="f" data-k="' + f.k + '"><textarea id="' + id + '" class="hide"></textarea><div class="fam"></div>' +
+      '<button type="button" class="btn sec" style="margin-top:12px">+ Add family member</button></div>';
+  }
   if (f.t === 'select') {
     input = '<select id="' + id + '" name="' + f.k + '"' + r + '><option value="">Select…</option>' +
       f.opts.map(o => '<option>' + esc(o) + '</option>').join('') + '</select>';
@@ -139,7 +161,7 @@ function fieldHtml(f) {
     input = '<textarea id="' + id + '" name="' + f.k + '"' + r + '></textarea>';
   } else if (f.t === 'multi') {
     return '<div class="f" data-k="' + f.k + '"><span class="lb" style="display:block;font-weight:600;margin-bottom:8px">' + esc(f.l) + '</span><div class="chips">' +
-      BOOT.ministries.map((m, i) => '<label><input type="checkbox" name="' + f.k + '" value="' + esc(m) + '"> ' + esc(m) + '</label>').join('') + '</div></div>';
+      (f.opts || BOOT.ministries).map((m, i) => '<label><input type="checkbox" name="' + f.k + '" value="' + esc(m) + '"> ' + esc(m) + '</label>').join('') + '</div></div>';
   } else {
     const ac = {Email:'email', Mobile:'tel', FirstName:'given-name', LastName:'family-name'}[f.k] || 'off';
     input = '<input type="' + f.t + '" id="' + id + '" name="' + f.k + '" autocomplete="' + ac + '"' + r + (f.t === 'tel' ? ' inputmode="tel" placeholder="09XX XXX XXXX"' : '') + '>';
@@ -158,9 +180,99 @@ function buildForm() {
       else { flush(); body += fieldHtml(f); }
     });
     flush();
-    return '<section class="card"><h2>' + esc(sec.label) + '</h2><div class="sub">' + esc(SUBS[sec.id] || '') + '</div>' + body + '</section>';
+    return '<section class="card" id="s_' + sec.id + '"><h2>' + esc(sec.label) + '</h2><div class="sub">' + esc(SUBS[sec.id] || '') + '</div>' + body + '</section>';
   }).join('');
   $('sections').innerHTML = html;
+  // buttons-as-links: a real hash change would navigate inside the Apps Script frame
+  $('toc').innerHTML = BOOT.sections.filter(sec => $('s_' + sec.id)).map(sec => '<a href="#" data-s="' + sec.id + '">' + esc(sec.label) + '</a>').join('');
+  $('toc').onclick = e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); $('s_' + a.dataset.s).scrollIntoView(); };
+}
+
+function famRow(f, line) {
+  const p = String(line || '').split(',').map(x => x.trim());
+  const [rel, born] = p.length > 2 ? p.splice(-2) : ['', ''];
+  const row = document.createElement('div');
+  row.className = 'two';
+  row.innerHTML = '<div class="f"><label class="lb">Name<input type="text" autocomplete="off"></label></div>' +
+    '<div class="f"><label class="lb">Relationship<select><option value="">Select…</option>' + f.rows.map(o => '<option>' + esc(o) + '</option>').join('') + '</select></label></div>' +
+    '<div class="f"><label class="lb">Birthday<input type="date"></label></div>';
+  const [name, sel, date] = row.querySelectorAll('input,select');
+  name.value = p.join(', '); sel.value = rel; date.value = born;
+  return row;
+}
+
+function setupRows() {
+  BOOT.fields.filter(f => f.form && f.rows).forEach(f => {
+    const box = document.querySelector('[data-k="' + f.k + '"]'), list = box.querySelector('.fam'), store = $('f_' + f.k);
+    (store.value || '').split('\n').forEach(line => list.appendChild(famRow(f, line)));
+    const sync = () => {
+      store.value = [...list.children].map(row => [...row.querySelectorAll('input,select')].map(x => x.value.trim()))
+        .filter(v => v.some(Boolean)).map(v => v.join(', ')).join('\n');
+    };
+    box.addEventListener('input', sync);
+    box.addEventListener('change', sync);
+    box.querySelector('button').addEventListener('click', () => list.appendChild(famRow(f)).querySelector('input').focus());
+  });
+}
+
+function idRow(f, sync) {
+  const row = document.createElement('div');
+  row.className = 'idrow';
+  row.innerHTML = '<div class="f"><label class="lb">Type of ID<select><option value="">Select…</option>' + f.ids.map(o => '<option>' + esc(o) + '</option>').join('') + '</select></label></div>' +
+    '<div class="f"><label class="lb">Photo of the ID<input type="file" accept="image/*"></label></div>' +
+    '<div class="f"><label class="lb">ID number<input type="text" autocomplete="off"></label><div class="small" aria-live="polite"></div></div>';
+  const type = row.querySelector('select'), file = row.querySelector('input[type=file]'), num = row.querySelector('input[type=text]'), note = row.querySelector('.small');
+  let auto = '', turn = 0;
+  const scan = () => {
+    const mine = ++turn;
+    if (!row.photo) return;
+    if (num.value === auto) num.value = auto = '';
+    sync();
+    note.textContent = 'Reading your ID…';
+    const fail = () => { if (mine === turn) note.textContent = 'We could not read the number. Please type it in.'; };
+    google.script.run.withFailureHandler(fail).withSuccessHandler(res => {
+      if (mine !== turn) return;
+      if (!res || !res.ok || !res.number) return fail();
+      if (num.value) { note.textContent = ''; return; }
+      num.value = auto = res.number;
+      note.textContent = 'Read from your photo. Please check that it is correct.';
+      sync(); saveDraft();
+    }).scanId(row.photo, type.value);
+  };
+  type.addEventListener('change', scan);
+  file.addEventListener('change', async () => {
+    row.photo = '';
+    note.textContent = '';
+    if (!file.files[0]) return;
+    try { row.photo = await resizeImage(file.files[0], 1600); } catch (err) { file.value = ''; showError(err.message); return; }
+    scan();
+  });
+  return row;
+}
+
+function setupIds() {
+  BOOT.fields.filter(f => f.form && f.ids).forEach(f => {
+    const box = document.querySelector('[data-k="' + f.k + '"]'), list = box.querySelector('.idlist'), store = $('f_' + f.k), add = box.querySelector('.addid');
+    const sync = () => {
+      store.value = [...list.children].map(row => {
+        const t = row.querySelector('select').value, n = row.querySelector('input[type=text]').value.trim();
+        return t || n || row.photo ? (t || 'Other government ID') + ', ' + n : '';
+      }).filter(Boolean).join('\n');
+    };
+    const addRow = () => {
+      list.appendChild(idRow(f, sync));
+      add.classList.toggle('hide', list.children.length >= f.max);
+    };
+    addRow();
+    box.addEventListener('input', sync);
+    box.addEventListener('change', sync);
+    add.addEventListener('click', addRow);
+  });
+}
+
+function collectIdPhotos() {
+  return [...document.querySelectorAll('.idrow')].filter(row => row.photo)
+    .map(row => ({ type: row.querySelector('select').value, photo: row.photo }));
 }
 
 function collect() {
@@ -185,7 +297,9 @@ function applyShowIf() {
 }
 
 function saveDraft() {
-  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(collect())); } catch (e) {}
+  const d = collect();
+  delete d.GovIDs; // ID numbers are not kept on a shared phone or computer
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch (e) {}
 }
 
 function loadDraft() {
@@ -209,7 +323,7 @@ function showError(msg) {
   $('err').classList.remove('hide');
 }
 
-function resizeImage(file) {
+function resizeImage(file, max = 640) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('Could not read the photo.'));
@@ -217,7 +331,6 @@ function resizeImage(file) {
       const img = new Image();
       img.onerror = () => reject(new Error('That file is not a picture we can use. Try a JPG or PNG.'));
       img.onload = () => {
-        const max = 640;
         const scale = Math.min(1, max / Math.max(img.width, img.height));
         const c = document.createElement('canvas');
         c.width = Math.round(img.width * scale);
@@ -241,6 +354,8 @@ function setPhoto(data) {
 
 buildForm();
 loadDraft();
+setupRows();
+setupIds();
 applyShowIf();
 
 $('form').addEventListener('input', () => { applyShowIf(); saveDraft(); $('err').classList.add('hide'); });
@@ -272,6 +387,7 @@ $('form').addEventListener('submit', e => {
   d.consent = true;
   d._hp = $('hp').value;
   d._photo = photoData;
+  d._ids = collectIdPhotos();
 
   const btn = $('submit');
   btn.disabled = true;
@@ -285,6 +401,7 @@ $('form').addEventListener('submit', e => {
       $('form').classList.add('hide');
       $('done').classList.remove('hide');
       $('ref').textContent = res.id || 'Received';
+      if (res.uploadFailed) $('ref').insertAdjacentHTML('afterend', '<p class="msg err">Your form was saved, but your photos did not upload. Please bring your IDs to the church office.</p>');
       window.scrollTo(0, 0);
     })
     .withFailureHandler(err => {
