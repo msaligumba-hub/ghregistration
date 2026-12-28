@@ -17,7 +17,7 @@ const SHEET = {
   settings: 'Settings'
 };
 
-const STATUSES = ['Pending review', 'Visitor', 'Regular Attendee', 'Member', 'Inactive', 'Transferred', 'Deceased'];
+const STATUSES = ['Pending review', 'Visitor', 'Regular Attendee', 'Member', 'Inactive', 'Transferred', 'Left the church', 'Deceased'];
 const CASE_STATUSES = ['Open', 'Ongoing', 'Restored', 'Closed'];
 const CASE_ACTIONS = ['Counseling', 'Admonition', 'Suspension from ministry', 'Suspension from membership', 'Removal from membership', 'Other'];
 const DEFAULT_MINISTRIES = ['Worship & Music', 'Ushering & Hospitality', "Children's Ministry", 'Youth', 'Media & Tech', 'Prayer', 'Outreach & Missions', 'Teaching / Bible Study', 'Administration & Finance', 'Maintenance'];
@@ -82,6 +82,8 @@ const FIELDS = [
   { k: 'Skills', l: 'Skills and spiritual gifts', s: 'ministry', t: 'textarea', form: true },
   { k: 'Trainings', l: 'Trainings / seminars attended', s: 'ministry', t: 'textarea', form: true },
 
+  { k: 'DateLeft', l: 'Date left the church', s: 'office', t: 'date' },
+  { k: 'LeftReason', l: 'Reason for leaving', s: 'office', t: 'textarea' },
   { k: 'Notes', l: 'Office notes', s: 'office', t: 'textarea' }
 ];
 
@@ -562,6 +564,10 @@ function apiSaveMember_(p, s) {
       rec.ConsentGiven = 'Yes';
       rec.ConsentDate = now_() + ' (paper form, recorded by ' + s.u + ')';
     }
+    // record when they left, unless staff typed a date
+    if (rec.Status === 'Left the church' && before.Status !== rec.Status && (rec.DateLeft || '') === (before.DateLeft || '')) {
+      rec.DateLeft = now_().slice(0, 10);
+    }
     if (!rec.LastName || !rec.FirstName) throw new Error('First and last name are required.');
 
     rec.UpdatedAt = now_();
@@ -886,7 +892,7 @@ function apiLogout_(p, s, token) {
 
 const DEFAULT_BDAY_TPL = '🎉 Happy birthday, {name}! 🎂\nMay the Lord bless you with joy, good health and strength in this new year of your life. We thank God for you! 🙏';
 const DEFAULT_ANNIV_TPL = '💍 Happy {years} wedding anniversary, {couple}! 🎊\nMay God continue to bless your marriage with love, faithfulness and joy. ❤️';
-const NO_GREET_STATUS = ['Pending review', 'Deceased', 'Transferred'];
+const NO_GREET_STATUS = ['Pending review', 'Deceased', 'Transferred', 'Left the church'];
 
 function greetSettings_() {
   return {

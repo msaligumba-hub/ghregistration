@@ -20,16 +20,16 @@ a{color:var(--wine2)}
 
 /* top bar */
 .bar{background:var(--wine);color:#fff;position:sticky;top:0;z-index:5}
-.bar .in{max-width:1180px;margin:0 auto;padding:8px max(3vw,12px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{font-family:Fraunces,Georgia,serif;font-size:19px;white-space:nowrap}
+.bar .in{max-width:1180px;margin:0 auto;padding:8px max(3vw,16px);display:flex;align-items:center;justify-content:space-between;gap:4px 16px;flex-wrap:wrap}
+.brand{font-family:Fraunces,Georgia,serif;font-size:19px;flex:1 1 0}
 .brand small{display:block;font-family:"Source Sans 3",sans-serif;font-size:12px;opacity:.8}
-nav{display:flex;gap:4px;overflow-x:auto;flex:1}
-nav button{flex:none;background:none;border:0;color:#fff;opacity:.85;padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;min-height:44px;font-weight:600}
+nav{order:3;flex:0 0 100%;display:flex;flex-wrap:wrap;gap:4px;border-top:1px solid rgba(255,255,255,.18);padding-top:8px}
+nav button{background:none;border:0;color:#fff;opacity:.85;padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;min-height:40px;font-weight:600}
 nav button:hover{background:rgba(255,255,255,.1);opacity:1}
 nav button.on{background:rgba(255,255,255,.18);opacity:1}
 .who{font-size:14px;display:flex;align-items:center;gap:8px;white-space:nowrap}
 .who button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;min-height:40px}
-@media(max-width:760px){.bar .in{padding-bottom:4px}nav{order:3;flex:0 0 100%;margin:0 -6px}.who{margin-left:auto}}
+@media(max-width:760px){.bar{position:static}}
 @media(max-width:440px){#whoName{display:none}}
 
 main{max-width:1180px;margin:0 auto;padding:24px max(3vw,12px) 60px}
@@ -61,7 +61,7 @@ main{max-width:1180px;margin:0 auto;padding:24px max(3vw,12px) 60px}
 .nm{font-weight:600}
 .chip{display:inline-block;padding:2px 8px;border-radius:8px;font-size:13px;font-weight:600;white-space:nowrap;background:#eee;color:#444}
 .chip.Member{background:#f3e3ea;color:var(--wine)}.chip.Pending{background:#fff1d6;color:var(--warn)}
-.chip.Visitor,.chip.Regular{background:#e0eef5;color:#245a74}.chip.Inactive,.chip.Transferred,.chip.Deceased{background:#ececec;color:#555}
+.chip.Visitor,.chip.Regular{background:#e0eef5;color:#245a74}.chip.Inactive,.chip.Transferred,.chip.Deceased,.chip.Left{background:#ececec;color:#555}
 .chip.Open,.chip.Ongoing{background:#fde4e8;color:var(--err)}.chip.Restored,.chip.Closed{background:#dff3ea;color:var(--ok)}
 
 /* table */
@@ -337,13 +337,13 @@ function viewDashboard() {
   const cnt = s => S.members.filter(m => m.Status === s).length;
   const pending = S.members.filter(m => m.Status === 'Pending review');
   const month = new Date().getMonth() + 1;
-  const bdays = S.members.filter(m => /^\d{4}-\d{2}-\d{2}$/.test(m.Birthdate || '') && Number(m.Birthdate.slice(5, 7)) === month && !['Deceased', 'Transferred'].includes(m.Status))
+  const bdays = S.members.filter(m => /^\d{4}-\d{2}-\d{2}$/.test(m.Birthdate || '') && Number(m.Birthdate.slice(5, 7)) === month && !['Deceased', 'Transferred', 'Left the church'].includes(m.Status))
     .sort((a, b) => a.Birthdate.slice(8) < b.Birthdate.slice(8) ? -1 : 1);
   const caseCount = Object.values(S.openCases).reduce((a, b) => a + b, 0);
   const tile = (cls, n, label, status) => '<button class="stat ' + cls + (n ? '' : ' zero') + '" data-status="' + esc(status) + '"><b>' + n + '</b><span>' + esc(label) + '</span></button>';
   const li = (m, sub) => '<li data-id="' + esc(m.MemberID) + '"><div class="av">' + esc(initials(m)) + '</div><div style="flex:1"><div class="nm">' + esc(listName(m)) + '</div><div class="small muted">' + sub + '</div></div></li>';
 
-  const annivs = S.members.filter(m => m.CivilStatus === 'Married' && /^\d{4}-\d{2}-\d{2}$/.test(m.WeddingDate || '') && Number(m.WeddingDate.slice(5, 7)) === month && !['Deceased', 'Transferred', 'Pending review'].includes(m.Status))
+  const annivs = S.members.filter(m => m.CivilStatus === 'Married' && /^\d{4}-\d{2}-\d{2}$/.test(m.WeddingDate || '') && Number(m.WeddingDate.slice(5, 7)) === month && !['Deceased', 'Transferred', 'Left the church', 'Pending review'].includes(m.Status))
     .sort((a, b) => a.WeddingDate.slice(8) < b.WeddingDate.slice(8) ? -1 : 1);
   const yr = new Date().getFullYear();
   const greet = S.greetingsToday || [];
@@ -364,6 +364,7 @@ function viewDashboard() {
     '<div class="row"><button class="btn pri" data-go="new">+ Add member</button><button class="btn sec" id="shareForm">Share membership form</button></div></div>' +
     backupNote + greetCard +
     '<div class="stats">' + tile('s1', cnt('Member'), 'Members', 'Member') + tile('s2', cnt('Regular Attendee'), 'Regular attendees', 'Regular Attendee') +
+    tile('s5', cnt('Left the church'), 'Left the church', 'Left the church') +
     tile('s2', cnt('Visitor'), 'Visitors', 'Visitor') + tile('s3', pending.length, 'Waiting for review', 'Pending review') +
     tile('s5', cnt('Inactive'), 'Inactive', 'Inactive') + (isAdmin() ? tile('s4', caseCount, 'Open disciplinary cases', '__cases') : '') + '</div>' +
     '<div class="grid">' +
