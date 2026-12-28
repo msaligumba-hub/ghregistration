@@ -814,18 +814,22 @@ function memberPdf_(m, cases, includeCases, photo, s) {
     .getAs('application/pdf').setName('201 - ' + m.LastName + ', ' + m.FirstName + ' (' + m.MemberID + ').pdf');
 }
 
-// Letterhead images live in Drive (Church 201 Files > Letterhead) so the signature is never in the public repo.
+// Letterhead images live in Drive (a "Letterhead" folder in Church 201 Files or GH 201 Files)
+// so the signature is never in the public repo.
 function letterhead_() {
   const out = { header: '', footer: '', signature: '' };
-  try {
-    const found = DriveApp.getFolderById(getSetting_('RootFolderId')).getFoldersByName('Letterhead');
-    if (!found.hasNext()) return out;
-    const folder = found.next();
-    Object.keys(out).forEach(function (k) {
-      const files = folder.getFilesByName('lh-' + k + '.png');
-      if (files.hasNext()) out[k] = 'data:image/png;base64,' + Utilities.base64Encode(files.next().getBlob().getBytes());
-    });
-  } catch (e) {}
+  [function () { return getSetting_('RootFolderId'); }, function () { return MEMBER_FOLDERS_ID; }].forEach(function (id) {
+    try {
+      const found = DriveApp.getFolderById(id()).getFoldersByName('Letterhead');
+      if (!found.hasNext()) return;
+      const folder = found.next();
+      Object.keys(out).forEach(function (k) {
+        if (out[k]) return;
+        const files = folder.getFilesByName('lh-' + k + '.png');
+        if (files.hasNext()) out[k] = 'data:image/png;base64,' + Utilities.base64Encode(files.next().getBlob().getBytes());
+      });
+    } catch (e) {}
+  });
   return out;
 }
 
