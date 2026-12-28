@@ -832,7 +832,7 @@ function letterhead_() {
 function pdfValue_(f, m) {
   let v = m[f.k] || '';
   if (f.k === 'SmallGroup') {
-    const on = String(v).split(',').map(function (x) { return x.trim(); });
+    const on = String(v).split(/[;,]/).map(function (x) { return x.trim(); });
     const all = f.opts.concat(on.filter(function (x) { return x && f.opts.indexOf(x) < 0; }));
     return all.map(function (o) { return (on.indexOf(o) >= 0 ? '&#9746; ' : '&#9744; ') + esc_(o); }).join(' &nbsp; ');
   }
@@ -882,7 +882,7 @@ function pdfHtml_(m, cases, includeCases, photo, s) {
     'table{width:100%;border-collapse:collapse}td{vertical-align:top;padding:0;text-align:left}' +
     '.title{margin:8px 0 0;border-bottom:2px solid ' + brown + '}' +
     '.t{font-family:Georgia,serif;font-size:16pt;color:' + brown + ';vertical-align:bottom;padding-bottom:4px}' +
-    '.tab{background:' + brown + ';color:#fff;font-size:7.5pt;padding:4px 10px}.id{font-family:Georgia,serif;font-size:13pt}' +
+    '.tab{border:2px solid ' + brown + ';color:' + brown + ';font-size:7.5pt;padding:3px 10px}.id{font-family:Georgia,serif;font-size:13pt}' +
     '.name{font-family:Georgia,serif;font-size:21pt}.meta{color:#6e6669}' +
     '.k{color:#6e6669;font-size:7.5pt}' +
     'h2{font-family:Georgia,serif;font-weight:normal;font-size:11pt;color:' + brown + ';border-bottom:1px solid ' + brown + ';margin:9px 0 0;padding-bottom:2px}' +
